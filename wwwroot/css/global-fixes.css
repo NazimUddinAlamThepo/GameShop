@@ -1,0 +1,442 @@
+/* ========================================
+   GLOBAL SIZING AND SPACING FIXES
+   Fix overlapping issues and optimize sizing at 100% zoom
+   ======================================== */
+
+/* Base font size reduction for better scaling */
+html {
+    font-size: 14px; /* Reduced from default 16px */
+}
+
+body {
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* Headings - Reduced sizes */
+h1 { font-size: 1.8rem; font-weight: 700; }
+h2 { font-size: 1.5rem; font-weight: 700; }
+h3 { font-size: 1.3rem; font-weight: 600; }
+h4 { font-size: 1.15rem; font-weight: 600; }
+h5 { font-size: 1rem; font-weight: 600; }
+h6 { font-size: 0.9rem; font-weight: 600; }
+
+/* Icons - Reduced sizes globally */
+.fa, .fas, .far, .fab {
+    font-size: 0.95em; /* Slightly smaller icons */
+}
+
+.fa-2x { font-size: 1.6em !important; }
+.fa-3x { font-size: 2.2em !important; }
+.fa-4x { font-size: 2.8em !important; }
+.fa-5x { font-size: 3.5em !important; }
+
+/* Fix oversized icons on specific pages */
+.cart-header h2,
+.cart-header i {
+    font-size: 1.8rem !important;
+}
+
+.cart-item-placeholder i {
+    font-size: 1.8rem !important;
+}
+
+.wishlist-product-title {
+    font-size: 1.1rem !important;
+}
+
+.wishlist-product-price {
+    font-size: 1.3rem !important;
+}
+
+.empty-cart i {
+    font-size: 3.5rem !important;
+}
+
+/* Owner dashboard icons */
+.stat-icon {
+    width: 55px !important;
+    height: 55px !important;
+}
+
+.stat-icon i {
+    font-size: 1.5rem !important;
+}
+
+.stat-value {
+    font-size: 1.6rem !important;
+}
+
+.management-icon i {
+    font-size: 2.2rem !important;
+}
+
+/* Card optimizations */
+.card {
+    margin-bottom: 1.25rem;
+}
+
+.card-header {
+    padding: 0.85rem 1.1rem;
+    font-size: 0.95rem;
+}
+
+.card-body {
+    padding: 1.1rem;
+}
+
+.card-title {
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+}
+
+/* Dashboard headers - Reduced padding */
+.dashboard-header {
+    padding: 1.5rem !important;
+    margin-bottom: 1.5rem !important;
+}
+
+.dashboard-header h2 {
+    font-size: 1.6rem !important;
+    margin-bottom: 0.3rem;
+}
+
+.dashboard-header p {
+    font-size: 0.9rem !important;
+}
+
+/* Stat/Financial Cards - Optimized sizing */
+.stat-card,
+.financial-card {
+    padding: 1.2rem !important;
+}
+
+.financial-card-icon {
+    width: 48px !important;
+    height: 48px !important;
+    font-size: 1.4rem !important;
+}
+
+.financial-card-label {
+    font-size: 0.8rem !important;
+}
+
+.financial-card-value {
+    font-size: 1.6rem !important;
+}
+
+.financial-card-subtitle {
+    font-size: 0.75rem !important;
+}
+
+/* Modern Cards - Optimized */
+.modern-card {
+    margin-bottom: 1.25rem;
+}
+
+.modern-card-header {
+    padding: 0.9rem 1.1rem !important;
+}
+
+.modern-card-header h5 {
+    font-size: 1rem !important;
+}
+
+.modern-card-body {
+    padding: 1.1rem !important;
+}
+
+/* Shop/Product Cards - Reduced sizes */
+.shop-card,
+.product-card {
+    margin-bottom: 1.25rem;
+}
+
+.shop-card-image,
+.product-card-image {
+    height: 160px !important; /* Reduced from 200px */
+}
+
+.shop-card-title,
+.product-card-title {
+    font-size: 0.95rem !important;
+    min-height: 36px !important;
+}
+
+.shop-card-category,
+.product-card-category {
+    font-size: 0.8rem !important;
+}
+
+.shop-card-body,
+.product-card-body {
+    padding: 0.9rem !important;
+}
+
+/* Buttons - Optimized sizing */
+.btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+}
+
+.btn-sm {
+    padding: 0.35rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+.btn-lg {
+    padding: 0.7rem 1.4rem;
+    font-size: 1rem;
+}
+
+.btn-modern {
+    padding: 0.6rem 1.1rem !important;
+    font-size: 0.9rem !important;
+}
+
+.btn-modern-sm {
+    padding: 0.4rem 0.8rem !important;
+    font-size: 0.85rem !important;
+}
+
+/* Form controls - Optimized */
+.form-control,
+.form-select {
+    padding: 0.5rem 0.85rem;
+    font-size: 0.9rem;
+}
+
+.form-label {
+    font-size: 0.9rem;
+    margin-bottom: 0.4rem;
+}
+
+/* Table optimizations */
+.table {
+    font-size: 0.9rem;
+}
+
+.table th,
+.table td {
+    padding: 0.6rem;
+}
+
+/* Badge sizes */
+.badge {
+    font-size: 0.8rem;
+    padding: 0.3rem 0.65rem;
+}
+
+.badge-modern {
+    font-size: 0.75rem !important;
+    padding: 0.35rem 0.7rem !important;
+}
+
+/* Alert boxes */
+.alert {
+    padding: 0.85rem 1.1rem;
+    font-size: 0.9rem;
+}
+
+/* Main content spacing when sidebar is present - MINIMAL PADDING */
+body:has(.sidebar-wrapper) .container,
+body:has(.sidebar-wrapper) .container-fluid {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    max-width: 100%;
+}
+
+/* Ensure proper spacing for sidebar layouts - MINIMAL */
+.main-content {
+    padding: 0.75rem;
+}
+
+/* Products page specific fixes */
+.products-header {
+    padding: 1.5rem 0 !important;
+    margin-bottom: 1.5rem !important;
+}
+
+.products-header h2 {
+    font-size: 1.6rem !important;
+}
+
+.filter-section {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    padding: 1.2rem !important;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+}
+
+.filter-section .form-label {
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+}
+
+.filter-section .btn {
+    padding: 0.55rem 1rem;
+}
+
+.product-count-info {
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Account Dashboard optimizations */
+.tier-badge-large {
+    padding: 1.2rem !important;
+}
+
+.tier-badge-large i {
+    font-size: 2rem !important;
+}
+
+.tier-badge-large h4 {
+    font-size: 1.2rem !important;
+    margin-top: 0.5rem;
+}
+
+/* Pagination */
+.pagination {
+    font-size: 0.9rem;
+}
+
+.page-link {
+    padding: 0.45rem 0.75rem;
+}
+
+/* Empty states */
+.empty-state {
+    padding: 2.5rem 1.5rem !important;
+}
+
+.empty-state i {
+    font-size: 3.5rem !important;
+}
+
+.empty-state h3,
+.empty-state h4 {
+    font-size: 1.3rem !important;
+}
+
+.empty-state p {
+    font-size: 0.95rem !important;
+}
+
+/* Modal optimizations */
+.modal-header {
+    padding: 1rem 1.25rem;
+}
+
+.modal-body {
+    padding: 1.25rem;
+}
+
+.modal-title {
+    font-size: 1.15rem;
+}
+
+/* Navbar height reduction for guest users */
+.navbar {
+    padding: 0.6rem 1rem !important;
+}
+
+.navbar-brand {
+    font-size: 1.1rem !important;
+    padding: 0.3rem 0;
+}
+
+.nav-link {
+    padding: 0.5rem 0.85rem !important;
+    font-size: 0.9rem !important;
+}
+
+/* Remove excessive spacing - MINIMAL GAPS */
+.container.mt-4,
+.container-fluid.mt-4 {
+    margin-top: 0.5rem !important;
+}
+
+/* Minimal row/col spacing */
+.row {
+    margin-left: -0.5rem !important;
+    margin-right: -0.5rem !important;
+}
+
+.row > * {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+}
+
+/* Card spacing optimization */
+.card {
+    margin-bottom: 1rem !important;
+}
+
+/* Footer optimizations */
+.modern-footer {
+    padding: 2rem 0 !important;
+    font-size: 0.9rem;
+}
+
+.footer-section h5 {
+    font-size: 1rem !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1400px) {
+    html {
+        font-size: 13px;
+    }
+    
+    .dashboard-header {
+        padding: 1.25rem !important;
+    }
+    
+    .financial-card-icon {
+        width: 42px !important;
+        height: 42px !important;
+    }
+    
+    .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+}
+
+@media (max-width: 1200px) {
+    .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+}
+
+@media (max-width: 992px) {
+    html {
+        font-size: 14px; /* Back to normal on tablets */
+    }
+    
+    .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-header {
+        padding: 1rem !important;
+    }
+    
+    .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 1rem;
+    }
+    
+    .financial-card {
+        padding: 1rem !important;
+    }
+}

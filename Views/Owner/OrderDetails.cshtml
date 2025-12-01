@@ -1,0 +1,319 @@
+@model TechHub.Models.Order
+@using TechHub.Models
+@{
+    ViewData["Title"] = $"Order Details - #{Model.OrderNumber}";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-lg bg-dark">
+                <div class="card-header bg-primary text-white">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="mb-0">
+                                <i class="fas fa-receipt"></i> Order Details - #@Model.OrderNumber
+                            </h3>
+                            <p class="mb-0 text-light">Order ID: @Model.Id | Date: @Model.OrderDate.ToString("MMMM dd, yyyy 'at' hh:mm tt")</p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <a href="@Url.Action("OrderManagement", "Owner")" class="btn btn-outline-light">
+                                <i class="fas fa-arrow-left"></i> Back to Orders
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body bg-dark text-light">
+                    <div class="row">
+                        <!-- Order Information -->
+                        <div class="col-md-6">
+                            <div class="card bg-secondary">
+                                <div class="card-header">
+                                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Order Information</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <p><strong>Order Number:</strong></p>
+                                            <p><strong>Status:</strong></p>
+                                            <p><strong>Order Date:</strong></p>
+                                            <p><strong>Total Amount:</strong></p>
+                                        </div>
+                                        <div class="col-6">
+                                            <p>#@Model.OrderNumber</p>
+                                            <p>
+                                                @{
+                                                    string statusClass = Model.Status switch
+                                                    {
+                                                        OrderStatus.Pending => "bg-warning",
+                                                        OrderStatus.Processing => "bg-primary",
+                                                        OrderStatus.Shipped => "bg-info",
+                                                        OrderStatus.Delivered => "bg-success",
+                                                        OrderStatus.Cancelled => "bg-danger",
+                                                        _ => "bg-secondary"
+                                                    };
+                                                }
+                                                <span class="badge @statusClass">@Model.Status</span>
+                                            </p>
+                                            <p>@Model.OrderDate.ToString("MMM dd, yyyy")</p>
+                                            <p class="text-success"><strong>$@Model.TotalAmount.ToString("F2")</strong></p>
+                                        </div>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(Model.Notes))
+                                    {
+                                        <hr>
+                                        <p><strong>Notes:</strong></p>
+                                        <p class="text-muted">@Model.Notes</p>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Customer Information -->
+                        <div class="col-md-6">
+                            <div class="card bg-secondary">
+                                <div class="card-header">
+                                    <h5 class="mb-0"><i class="fas fa-user"></i> Customer Information</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <p><strong>Name:</strong></p>
+                                            <p><strong>Email:</strong></p>
+                                            <p><strong>Customer Tier:</strong></p>
+                                            <p><strong>Shipping Address:</strong></p>
+                                        </div>
+                                        <div class="col-6">
+                                            <p>@Model.User.FullName</p>
+                                            <p>@Model.User.Email</p>
+                                            <p>
+                                                <span class="tier-badge tier-@Model.User.UserTier.ToString().ToLower()">
+                                                    @Model.User.TierDisplayName
+                                                </span>
+                                            </p>
+                                            <p class="text-muted">@Model.ShippingAddress</p>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div class="d-grid">
+                                        <a href="@Url.Action("UserSalesHistory", "Owner", new { userId = Model.UserId })" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-history"></i> View Customer History
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Items -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card bg-secondary">
+                                <div class="card-header">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-box"></i> Order Items (@Model.OrderItems.Count products, @Model.OrderItems.Sum(oi => oi.Quantity) total items)
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-dark table-striped">
+                                            <thead class="table-primary">
+                                                <tr>
+                                                    <th>Product</th>
+                                                    <th>Unit Price</th>
+                                                    <th>Quantity</th>
+                                                    <th>Subtotal</th>
+                                                    <th>Profit/Unit</th>
+                                                    <th>Total Profit</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @{
+                                                    decimal totalProfit = 0;
+                                                }
+                                                @foreach (var item in Model.OrderItems)
+                                                {
+                                                    var profitPerUnit = item.Product != null ? (item.Price - item.Product.BuyingPrice) : 0;
+                                                    var itemTotalProfit = profitPerUnit * item.Quantity;
+                                                    totalProfit += itemTotalProfit;
+                                                    <tr>
+                                                        <td>
+                                                            <strong>@item.ProductName</strong>
+                                                            @if (item.Product != null)
+                                                            {
+                                                                <br/>
+                                                                <small class="text-muted">
+                                                                    Stock: @item.Product.StockQuantity | 
+                                                                    Category: @item.Product.Category
+                                                                </small>
+                                                            }
+                                                        </td>
+                                                        <td>$@item.Price.ToString("F2")</td>
+                                                        <td>
+                                                            <span class="badge bg-info">@item.Quantity</span>
+                                                        </td>
+                                                        <td class="text-success">
+                                                            <strong>$@item.TotalPrice.ToString("F2")</strong>
+                                                        </td>
+                                                        <td>
+                                                            @if (item.Product != null)
+                                                            {
+                                                                <span class="text-warning">$@profitPerUnit.ToString("F2")</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="text-muted">N/A</span>
+                                                            }
+                                                        </td>
+                                                        <td>
+                                                            @if (item.Product != null)
+                                                            {
+                                                                <span class="text-primary"><strong>$@itemTotalProfit.ToString("F2")</strong></span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="text-muted">N/A</span>
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                            <tfoot class="table-dark">
+                                                <tr>
+                                                    <th colspan="3">Totals:</th>
+                                                    <th class="text-success">$@Model.TotalAmount.ToString("F2")</th>
+                                                    <th></th>
+                                                    <th class="text-primary">$@totalProfit.ToString("F2")</th>
+                                                </tr>
+                                                <tr>
+                                                    <th colspan="5">Profit Margin:</th>
+                                                    <th class="@(Model.TotalAmount > 0 && (totalProfit / Model.TotalAmount * 100) >= 30 ? "text-success" : 
+                                                                 Model.TotalAmount > 0 && (totalProfit / Model.TotalAmount * 100) >= 15 ? "text-warning" : "text-danger")">
+                                                        @(Model.TotalAmount > 0 ? (totalProfit / Model.TotalAmount * 100).ToString("F1") : "0.0")%
+                                                    </th>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Actions -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card bg-secondary">
+                                <div class="card-header">
+                                    <h5 class="mb-0"><i class="fas fa-cogs"></i> Order Actions</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h6>Update Order Status:</h6>
+                                            <div class="btn-group" role="group">
+                                                @foreach (OrderStatus status in Enum.GetValues<OrderStatus>())
+                                                {
+                                                    if (status != Model.Status)
+                                                    {
+                                                        string btnClass = status switch
+                                                        {
+                                                            OrderStatus.Pending => "btn-warning",
+                                                            OrderStatus.Processing => "btn-primary",
+                                                            OrderStatus.Shipped => "btn-info",
+                                                            OrderStatus.Delivered => "btn-success",
+                                                            OrderStatus.Cancelled => "btn-danger",
+                                                            _ => "btn-secondary"
+                                                        };
+                                                        <form method="post" asp-action="UpdateOrderStatus" style="display: inline;">
+                                                            <input type="hidden" name="orderId" value="@Model.Id" />
+                                                            <input type="hidden" name="newStatus" value="@status" />
+                                                            <button type="submit" class="btn @btnClass btn-sm me-2"
+                                                                    onclick="return confirm('Are you sure you want to change status to @status?')">
+                                                                <i class="fas fa-arrow-right me-1"></i>
+                                                                Mark as @status
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 text-md-end">
+                                            <div class="alert alert-info">
+                                                <small>
+                                                    <i class="fas fa-info-circle me-1"></i>
+                                                    <strong>Note:</strong> Setting status to "Delivered" will update sales history and customer analytics.
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.tier-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 0.8em;
+}
+
+.tier-bronze {
+    background-color: #cd7f32;
+    color: white;
+}
+
+.tier-silver {
+    background-color: #c0c0c0;
+    color: black;
+}
+
+.tier-gold {
+    background-color: #ffd700;
+    color: black;
+}
+
+.tier-platinum {
+    background-color: #e5e4e2;
+    color: black;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.table-dark th {
+    border-color: #495057;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+/* Responsive adjustments */
+@@media (max-width: 768px) {
+    .btn-group {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .btn-group .btn {
+        margin-bottom: 5px;
+        margin-right: 0 !important;
+    }
+    
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+}
+</style>

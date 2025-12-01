@@ -1,0 +1,239 @@
+@model IEnumerable<TechHub.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "User Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="fas fa-users me-2"></i>User Management</h2>
+        <p class="text-muted">Manage registered users and their accounts (Tiers update automatically)</p>
+    </div>
+    <div>
+        <a asp-action="CreateUser" class="btn btn-primary me-2">
+            <i class="fas fa-plus me-1"></i>Create User
+        </a>
+        <a asp-action="UserAnalytics" class="btn btn-outline-info">
+            <i class="fas fa-chart-bar me-1"></i>Analytics
+        </a>
+    </div>
+</div>
+
+@if (Model.Any())
+{
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Tier</th>
+                            <th>Total Spent</th>
+                            <th>Registration Date</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle me-3">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0">@user.FullName</h6>
+                                            <small class="text-muted">ID: @user.Id.Substring(0, 8)...</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>
+                                        <strong>@user.Email</strong>
+                                        @if (user.EmailConfirmed)
+                                        {
+                                            <i class="fas fa-check-circle text-success ms-1" title="Email Verified"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="fas fa-exclamation-circle text-warning ms-1" title="Email Not Verified"></i>
+                                        }
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(user.Address))
+                                    {
+                                        <small class="text-muted">@user.Address</small>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!user.IsOwner)
+                                    {
+                                        <span class="badge @(user.UserTier switch {
+                                            TechHub.Models.UserTier.Platinum => "bg-primary",
+                                            TechHub.Models.UserTier.Gold => "bg-warning text-dark",
+                                            TechHub.Models.UserTier.Silver => "bg-secondary",
+                                            TechHub.Models.UserTier.Bronze => "bg-danger",
+                                            _ => "bg-dark"
+                                        })">
+                                            @user.TierDisplayName
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!user.IsOwner)
+                                    {
+                                        <strong class="text-success">$@user.TotalSpent.ToString("N2")</strong>
+                                        @if (user.TotalOrders > 0)
+                                        {
+                                            <br><small class="text-muted">@user.TotalOrders orders</small>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span>@user.CreatedDate.ToString("MMM dd, yyyy")</span><br>
+                                    <small class="text-muted">@user.CreatedDate.ToString("HH:mm")</small>
+                                </td>
+                                <td>
+                                    @if (user.IsOwner)
+                                    {
+                                        <span class="badge bg-danger">Owner</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-primary">Customer</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (user.LockoutEnd.HasValue && user.LockoutEnd > DateTimeOffset.Now)
+                                    {
+                                        <span class="badge bg-danger">Locked</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group" aria-label="User actions">
+                                        <a asp-action="UserDetails" asp-route-id="@user.Id" class="btn btn-sm btn-outline-secondary" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        
+                                        @if (user.Email != "owner@easygames.com")
+                                        {
+                                            <a asp-action="EditUser" asp-route-id="@user.Id" class="btn btn-sm btn-outline-primary" title="Edit User">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            
+                                            <form asp-action="ToggleAdminRole" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@user.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-info" 
+                                                        title="@(user.IsOwner ? "Remove Admin" : "Make Admin")">
+                                                    <i class="fas @(user.IsOwner ? "fa-user-minus" : "fa-user-shield")"></i>
+                                                </button>
+                                            </form>
+                                            
+                                            <form asp-action="ToggleUserLock" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@user.Id" />
+                                                <button type="submit" class="btn btn-sm @(user.LockoutEnd.HasValue && user.LockoutEnd > DateTimeOffset.Now ? "btn-outline-success" : "btn-outline-warning")" 
+                                                        title="@(user.LockoutEnd.HasValue && user.LockoutEnd > DateTimeOffset.Now ? "Unlock User" : "Lock User")">
+                                                    <i class="fas @(user.LockoutEnd.HasValue && user.LockoutEnd > DateTimeOffset.Now ? "fa-unlock" : "fa-lock")"></i>
+                                                </button>
+                                            </form>
+                                            
+                                            <form asp-action="DeleteUser" method="post" class="d-inline" 
+                                                  onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone.')">
+                                                <input type="hidden" name="id" value="@user.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete User">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted ms-2">Main Owner</span>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-primary">@Model.Count()</h4>
+                        <small class="text-muted">Total Users</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-success">@Model.Count(u => !u.IsOwner)</h4>
+                        <small class="text-muted">Customers</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-info">@Model.Count(u => u.EmailConfirmed)</h4>
+                        <small class="text-muted">Verified Emails</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h4 class="text-warning">@Model.Count(u => u.CreatedDate >= DateTime.Now.AddDays(-30))</h4>
+                        <small class="text-muted">New This Month</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="text-center">
+        <div class="card">
+            <div class="card-body py-5">
+                <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                <h4>No Users Found</h4>
+                <p class="text-muted">No users have registered yet.</p>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .avatar-circle {
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+    }
+</style>

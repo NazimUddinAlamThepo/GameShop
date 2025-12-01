@@ -1,0 +1,142 @@
+@model TechHub.Models.Shop
+
+@{
+    ViewData["Title"] = "Sales Report";
+}
+
+<div class="container-fluid">
+    <div class="row mb-3 align-items-center">
+        <div class="col">
+            <h3>Sales Report - @Model.Name</h3>
+            <p class="text-muted">Proprietor: @Model.Proprietor?.FullName</p>
+            <p class="text-info">Showing data for: @ViewBag.MonthDisplay</p>
+        </div>
+        <div class="col-auto">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Back</a>
+        </div>
+    </div>
+
+    <form class="row g-2 mb-3" method="get" asp-action="SalesReport" asp-route-id="@Model.Id">
+        <div class="col-auto">
+            <label class="form-label">Select Month</label>
+            <input type="month" name="month" class="form-control" value="@ViewBag.SelectedMonth" />
+        </div>
+        <div class="col-auto align-self-end">
+            <button class="btn btn-primary">Apply</button>
+            <a asp-action="SalesReportCsv" asp-route-id="@Model.Id" asp-route-month="@ViewBag.SelectedMonth" class="btn btn-outline-secondary ms-2">Export CSV</a>
+        </div>
+    </form>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-secondary text-light p-3 mb-3">
+                <h6 class="mb-1">Total Sales</h6>
+                <h4 class="text-success">@ViewBag.TotalSales</h4>
+            </div>
+            <div class="card bg-secondary text-light p-3">
+                <h6 class="mb-1">Total Revenue</h6>
+                <h4 class="text-info">@string.Format("${0:N2}", (decimal)ViewBag.TotalRevenue)</h4>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="card bg-secondary text-light mb-3 p-3">
+                <h6>Revenue Over Time</h6>
+                <canvas id="revenueChart" height="120"></canvas>
+            </div>
+
+            <div class="card bg-secondary text-light p-3">
+                <h6>Top Products</h6>
+                <canvas id="topProductsChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-secondary text-light">
+                <div class="card-header">
+                    <h5>Recent Sales</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.ShopSales != null && Model.ShopSales.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-dark table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Date</th>
+                                        <th>Customer</th>
+                                        <th>Customer Phone</th>
+                                        <th>Items</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var sale in Model.ShopSales.OrderByDescending(s => s.SaleDate).Take(200))
+                                    {
+                                        <tr>
+                                            <td>@sale.Id</td>
+                                            <td>@sale.SaleDate.ToString("g")</td>
+                                            <td>@(sale.CustomerName ?? sale.Customer?.FullName ?? sale.CustomerPhone ?? "Walk-in")</td>
+                                            <td>@(sale.CustomerPhone ?? "-")</td>
+                                            <td>@sale.SaleItems.Sum(si => si.Quantity)</td>
+                                            <td>$@sale.TotalAmount.ToString("N2")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">No sales recorded for this shop in the selected range.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const salesByDay = @Html.Raw(ViewBag.SalesByDayJson ?? "[]");
+        const topProducts = @Html.Raw(ViewBag.TopProductsJson ?? "[]");
+
+        // Revenue Line Chart
+        const labels = salesByDay.map(x => x.date);
+        const data = salesByDay.map(x => x.revenue);
+
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Revenue',
+                    data: data,
+                    borderColor: 'rgba(54,162,235,1)',
+                    backgroundColor: 'rgba(54,162,235,0.2)',
+                    tension: 0.3
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+
+        // Top Products Bar Chart
+        const pLabels = topProducts.map(x => x.productName);
+        const pData = topProducts.map(x => x.revenue);
+
+        const ctx2 = document.getElementById('topProductsChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: pLabels,
+                datasets: [{ label: 'Revenue', data: pData, backgroundColor: 'rgba(255,159,64,0.8)' }]
+            },
+            options: { scales: { y: { beginAtZero: true } }, plugins: { legend: { display: false } } }
+        });
+    </script>
+}

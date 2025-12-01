@@ -1,0 +1,633 @@
+﻿@model IEnumerable<TechHub.Models.Order>
+@using TechHub.Models
+@{
+    ViewData["Title"] = "Order Management";
+    var totalOrders = Model.Count();
+    var pendingOrders = Model.Count(o => o.Status == OrderStatus.Pending);
+    var processingOrders = Model.Count(o => o.Status == OrderStatus.Processing);
+    var shippedOrders = Model.Count(o => o.Status == OrderStatus.Shipped);
+    var deliveredOrders = Model.Count(o => o.Status == OrderStatus.Delivered);
+    var cancelledOrders = Model.Count(o => o.Status == OrderStatus.Cancelled);
+    var totalRevenue = Model.Where(o => o.Status == OrderStatus.Shipped || o.Status == OrderStatus.Delivered).Sum(o => o.TotalAmount);
+}
+
+<!-- Hero Header -->
+<div class="hero-header mb-5">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-12">
+                <h1 class="display-4 fw-bold mb-2">
+                    <i class="fas fa-shopping-cart me-3"></i>Order Management
+                </h1>
+                <p class="lead mb-0 opacity-75">Monitor and manage all customer orders in real-time</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon bg-gradient-primary">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@totalOrders</div>
+                <div class="stat-label">Total Orders</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon bg-gradient-warning">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@pendingOrders</div>
+                <div class="stat-label">Pending</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon bg-gradient-info">
+                <i class="fas fa-cog"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@processingOrders</div>
+                <div class="stat-label">Processing</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon bg-gradient-secondary">
+                <i class="fas fa-truck"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@shippedOrders</div>
+                <div class="stat-label">Shipped</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon bg-gradient-success">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@deliveredOrders</div>
+                <div class="stat-label">Delivered</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon bg-gradient-danger">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@cancelledOrders</div>
+                <div class="stat-label">Cancelled</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row g-4 mb-5">
+    <div class="col-xl-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h5 class="chart-title">
+                    <i class="fas fa-chart-pie me-2"></i>Order Status Distribution
+                </h5>
+            </div>
+            <div class="chart-body">
+                <canvas id="orderStatusChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h5 class="chart-title">
+                    <i class="fas fa-chart-bar me-2"></i>Revenue Overview
+                </h5>
+            </div>
+            <div class="chart-body">
+                <div class="revenue-overview">
+                    <div class="revenue-stat">
+                        <div class="revenue-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="revenue-info">
+                            <div class="revenue-amount">$@totalRevenue.ToString("N2")</div>
+                            <div class="revenue-label">Total Revenue (Shipped + Delivered)</div>
+                        </div>
+                    </div>
+                    <div class="revenue-breakdown">
+                        <div class="revenue-item">
+                            <span class="revenue-item-label">Average Order Value:</span>
+                            <span class="revenue-item-value">$@(totalOrders > 0 ? (totalRevenue / totalOrders).ToString("N2") : "0.00")</span>
+                        </div>
+                        <div class="revenue-item">
+                            <span class="revenue-item-label">Completion Rate:</span>
+                            <span class="revenue-item-value">@(totalOrders > 0 ? ((deliveredOrders * 100.0 / totalOrders).ToString("F1")) : "0")%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Any())
+{
+    <!-- Orders Table -->
+    <div class="table-card mb-5">
+        <div class="table-header">
+            <h5 class="table-title">
+                <i class="fas fa-list me-2"></i>All Orders
+            </h5>
+        </div>
+        <div class="table-body">
+            <div class="table-responsive">
+                <table class="table modern-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.OrderByDescending(o => o.OrderDate))
+                        {
+                            <tr>
+                                <td>
+                                    <div class="order-number">#@order.OrderNumber</div>
+                                    <small class="text-muted">ID: @order.Id</small>
+                                </td>
+                                <td>
+                                    <div class="customer-info">
+                                        <div class="customer-name">@order.User.FullName</div>
+                                        <small class="customer-email">@order.User.Email</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="order-date">@order.OrderDate.ToString("MMM dd, yyyy")</div>
+                                    <small class="order-time">@order.OrderDate.ToString("hh:mm tt")</small>
+                                </td>
+                                <td>
+                                    <span class="badge badge-info">@order.OrderItems.Sum(oi => oi.Quantity) items</span>
+                                </td>
+                                <td>
+                                    <div class="order-amount">$@order.TotalAmount.ToString("N2")</div>
+                                </td>
+                                <td>
+                                    @{
+                                        string statusBadgeClass = order.Status switch
+                                        {
+                                            OrderStatus.Pending => "badge-warning",
+                                            OrderStatus.Processing => "badge-info",
+                                            OrderStatus.Shipped => "badge-secondary",
+                                            OrderStatus.Delivered => "badge-success",
+                                            OrderStatus.Cancelled => "badge-danger",
+                                            _ => "badge-dark"
+                                        };
+                                    }
+                                    <span class="badge @statusBadgeClass">@order.Status</span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a href="@Url.Action("OrderDetails", "Owner", new { id = order.Id })" 
+                                           class="btn-action btn-view" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <div class="dropdown d-inline">
+                                            <button class="btn-action btn-edit dropdown-toggle" 
+                                                    type="button" data-bs-toggle="dropdown" title="Update Status">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-dark">
+                                                @foreach (OrderStatus status in Enum.GetValues<OrderStatus>())
+                                                {
+                                                    if (status != order.Status)
+                                                    {
+                                                        <li>
+                                                            <form method="post" asp-action="UpdateOrderStatus" class="d-inline">
+                                                                <input type="hidden" name="orderId" value="@order.Id" />
+                                                                <input type="hidden" name="newStatus" value="@status" />
+                                                                <button type="submit" class="dropdown-item"
+                                                                        onclick="return confirm('Change status to @status?')">
+                                                                    <i class="fas fa-arrow-right me-2"></i>@status
+                                                                </button>
+                                                            </form>
+                                                        </li>
+                                                    }
+                                                }
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Empty State -->
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="fas fa-shopping-cart"></i>
+        </div>
+        <h3>No Orders Found</h3>
+        <p>Customer orders will appear here once they start placing orders</p>
+    </div>
+}
+
+<style>
+    /* Hero Header */
+    .hero-header {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        padding: 3rem 0;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        margin-bottom: 2rem;
+    }
+
+    .hero-header h1 {
+        color: white;
+        font-weight: 700;
+    }
+
+    .hero-header p {
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    /* Stat Cards */
+    .stat-card {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .bg-gradient-primary { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+    .bg-gradient-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .bg-gradient-info { background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%); }
+    .bg-gradient-secondary { background: linear-gradient(135deg, #64748b 0%, #475569 100%); }
+    .bg-gradient-success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .bg-gradient-danger { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+
+    .stat-details {
+        flex: 1;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: white;
+        line-height: 1;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        color: #94a3b8;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    /* Chart Cards */
+    .chart-card {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+
+    .chart-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .chart-title {
+        color: white;
+        font-weight: 600;
+        margin: 0;
+        font-size: 1.125rem;
+    }
+
+    .chart-body {
+        padding: 1.5rem;
+    }
+
+    /* Revenue Overview */
+    .revenue-overview {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .revenue-stat {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 2rem;
+        background: rgba(20, 184, 166, 0.1);
+        border-radius: 12px;
+        border: 2px solid rgba(20, 184, 166, 0.2);
+    }
+
+    .revenue-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+    }
+
+    .revenue-amount {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #14b8a6;
+        line-height: 1;
+    }
+
+    .revenue-label {
+        color: #94a3b8;
+        margin-top: 0.5rem;
+    }
+
+    .revenue-breakdown {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .revenue-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem;
+        background: rgba(100, 116, 139, 0.1);
+        border-radius: 8px;
+    }
+
+    .revenue-item-label {
+        color: #94a3b8;
+        font-weight: 500;
+    }
+
+    .revenue-item-value {
+        color: white;
+        font-weight: 600;
+        font-size: 1.125rem;
+    }
+
+    /* Table Card */
+    .table-card {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+
+    .table-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .table-title {
+        color: white;
+        font-weight: 600;
+        margin: 0;
+        font-size: 1.125rem;
+    }
+
+    .table-body {
+        padding: 0;
+    }
+
+    .modern-table {
+        margin: 0;
+        width: 100%;
+        color: white;
+        background: rgba(15, 23, 42, 0.6);
+    }
+
+    .modern-table thead th {
+        background: rgba(15, 23, 42, 0.8);
+        color: #14b8a6;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        padding: 1rem 1.5rem;
+        border: none;
+    }
+
+    .modern-table tbody td {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        vertical-align: middle;
+        color: white;
+        background: rgba(30, 41, 59, 0.5);
+    }
+
+    .modern-table tbody tr:hover {
+        background: rgba(20, 184, 166, 0.15);
+    }
+
+    .modern-table tbody tr:hover td {
+        background: rgba(20, 184, 166, 0.15);
+    }
+
+    .order-number {
+        font-weight: 600;
+        color: white;
+    }
+
+    .customer-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .customer-name {
+        font-weight: 600;
+        color: white;
+    }
+
+    .customer-email {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+
+    .order-date {
+        font-weight: 500;
+        color: white;
+    }
+
+    .order-time {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+
+    .order-amount {
+        font-weight: 700;
+        color: #10b981;
+        font-size: 1.125rem;
+    }
+
+    /* Badges */
+    .badge {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .badge-info { background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%); color: white; }
+    .badge-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; }
+    .badge-secondary { background: linear-gradient(135deg, #64748b 0%, #475569 100%); color: white; }
+    .badge-success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; }
+    .badge-danger { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; }
+    .badge-dark { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-action {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.875rem;
+    }
+
+    .btn-view {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+    }
+
+    .btn-view:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-edit {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+    }
+
+    .btn-edit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 5rem 2rem;
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .empty-icon {
+        font-size: 5rem;
+        color: #475569;
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state h3 {
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: #94a3b8;
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Order Status Distribution Chart
+        const statusCtx = document.getElementById('orderStatusChart').getContext('2d');
+        new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'],
+                datasets: [{
+                    data: [@pendingOrders, @processingOrders, @shippedOrders, @deliveredOrders, @cancelledOrders],
+                    backgroundColor: [
+                        '#f59e0b',
+                        '#14b8a6',
+                        '#64748b',
+                        '#10b981',
+                        '#ef4444'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#94a3b8',
+                            padding: 20,
+                            font: { size: 12 }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>

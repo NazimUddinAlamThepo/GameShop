@@ -1,0 +1,87 @@
+@* 
+    Login Page - User authentication form
+    Allows existing users to sign into their Easy Games account
+*@
+@model TechHub.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/auth.css" />
+}
+
+@* Centered login form container *@
+<div class="auth-container">
+    <div class="row justify-content-center w-100">
+        <div class="col-md-6 col-lg-5">
+            @* Login card with styled form *@
+            <div class="card auth-card">
+                @* Welcome header with icon and branding *@
+                <div class="auth-header">
+                    <div class="auth-icon">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </div>
+                    <h3>Welcome Back</h3>
+                    <p>Sign in to your Easy Games account</p>
+                </div>
+
+                @* Login form - posts to Login action for authentication *@
+                <div class="auth-body">
+                    <form asp-action="Login" method="post" class="auth-form">
+                        @* Display validation errors if any *@
+                        <div asp-validation-summary="ModelOnly" class="text-danger validation-summary-errors mb-3"></div>
+                        
+                        @* Email input field *@
+                        <div class="mb-4">
+                            <label asp-for="Email" class="form-label">
+                                <i class="fas fa-envelope"></i>Email Address
+                            </label>
+                            <input asp-for="Email" class="form-control" placeholder="Enter your email" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        @* Password input field *@
+                        <div class="mb-4">
+                            <label asp-for="Password" class="form-label">
+                                <i class="fas fa-lock"></i>Password
+                            </label>
+                            <input asp-for="Password" class="form-control" placeholder="Enter your password" />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+
+                        @* Remember me checkbox - keeps user logged in *@
+                        <div class="mb-4 form-check">
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            <label asp-for="RememberMe" class="form-check-label">
+                                Remember me for 30 days
+                            </label>
+                        </div>
+
+                        @* Submit button to process login *@
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-submit">
+                                <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                @* Link to registration page for new users *@
+                <div class="auth-footer">
+                    <p>Don't have an account? 
+                        <a asp-action="Register" class="auth-link">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Register here</span>
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Include validation scripts for client-side form validation *@
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

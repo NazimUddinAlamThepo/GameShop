@@ -1,0 +1,615 @@
+@model TechHub.ViewModels.ProductListViewModel
+@using Microsoft.AspNetCore.Identity
+@using TechHub.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var currentUser = await UserManager.GetUserAsync(User);
+}
+@{
+    ViewData["Title"] = "Products";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/products.css" />
+    <link rel="stylesheet" href="~/css/home.css" />
+}
+
+<div class="modern-products-page">
+    <!-- Modern Header -->
+    <div class="products-modern-header">
+        <div class="container">
+            <div class="header-content">
+                <div>
+                    <h2><i class="fas fa-shopping-bag me-2"></i>Our Products</h2>
+                    <p>Discover amazing books, games, and toys for everyone</p>
+                </div>
+                @if (Model.Products.Any())
+                {
+                    <div class="product-stats">
+                        <div class="stat-item">
+                            <span class="stat-value">@Model.Products.Count()</span>
+                            <span class="stat-label">Products</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value">@Model.CurrentPage/@Model.TotalPages</span>
+                            <span class="stat-label">Page</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Modern Filter Section -->
+        <div class="modern-filter-card">
+            <form method="get" class="filter-form">
+                <div class="filter-row">
+                    <div class="filter-group search-group">
+                        <label for="searchTerm">
+                            <i class="fas fa-search"></i>Search Products
+                        </label>
+                        <div class="search-input-wrapper">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="form-control search-input" id="searchTerm" name="searchTerm" 
+                                   value="@Model.SearchTerm" placeholder="Search by name or description...">
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="category">
+                            <i class="fas fa-filter"></i>Category
+                        </label>
+                        <select class="form-select category-select" id="category" name="category">
+                            <option value="">All Categories</option>
+                            @foreach (var category in Enum.GetValues<TechHub.Models.ProductCategory>())
+                            {
+                                <option value="@category" selected="@(Model.SelectedCategory == category)">@category</option>
+                            }
+                        </select>
+                    </div>
+                    
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-modern btn-modern-primary">
+                            <i class="fas fa-search me-1"></i>Search
+                        </button>
+                        <a asp-action="Index" class="btn btn-modern btn-modern-secondary">
+                            <i class="fas fa-redo me-1"></i>Reset
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        @if (Model.Products.Any())
+        {
+            <!-- Products Grid -->
+            <div class="products-grid-modern">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="modern-product-card">
+                        <div class="product-image-wrapper">
+                            @if (!string.IsNullOrEmpty(product.ImageUrl))
+                            {
+                                <img src="@product.ImageUrl" alt="@product.Name" class="product-img" />
+                            }
+                            else
+                            {
+                                <div class="product-placeholder">
+                                    @switch (product.Category)
+                                    {
+                                        case TechHub.Models.ProductCategory.Books:
+                                            <i class="fas fa-book"></i>
+                                            break;
+                                        case TechHub.Models.ProductCategory.Games:
+                                            <i class="fas fa-dice"></i>
+                                            break;
+                                        case TechHub.Models.ProductCategory.Toys:
+                                            <i class="fas fa-gamepad"></i>
+                                            break;
+                                        default:
+                                            <i class="fas fa-cube"></i>
+                                            break;
+                                    }
+                                </div>
+                            }
+                            
+                            <!-- Stock Badge -->
+                            <div class="stock-badge-modern @(product.StockQuantity == 0 ? "out-of-stock" : product.StockQuantity < 5 ? "low-stock" : "in-stock")">
+                                @if (product.StockQuantity == 0)
+                                {
+                                    <i class="fas fa-times-circle"></i><span>Out of Stock</span>
+                                }
+                                else if (product.StockQuantity < 5)
+                                {
+                                    <i class="fas fa-exclamation-triangle"></i><span>Only @product.StockQuantity left</span>
+                                }
+                                else
+                                {
+                                    <i class="fas fa-check-circle"></i><span>In Stock</span>
+                                }
+                            </div>
+                            
+                            <!-- Category Badge -->
+                            <div class="category-badge-modern">
+                                @product.Category
+                            </div>
+                        </div>
+                        
+                        <div class="product-details-modern">
+                            <h5 class="product-name-modern">@product.Name</h5>
+                            <p class="product-description-modern">@(product.Description?.Length > 80 ? product.Description.Substring(0, 80) + "..." : product.Description)</p>
+                            
+                            <div class="product-footer-modern">
+                                <div class="price-section-modern">
+                                    <span class="price-label">Price</span>
+                                    <span class="price-value">$@product.Price.ToString("N2")</span>
+                                </div>
+                                
+                                <div class="product-actions-modern">
+                                    <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-modern btn-modern-info btn-sm">
+                                        <i class="fas fa-info-circle"></i>
+                                    </a>
+                                    @if (SignInManager.IsSignedIn(User) && currentUser != null && !currentUser.IsOwner)
+                                    {
+                                        @if (product.StockQuantity > 0)
+                                        {
+                                            <form asp-controller="Products" asp-action="AddToCart" asp-route-id="@product.Id" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-modern btn-modern-success btn-sm">
+                                                    <i class="fas fa-cart-plus"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-modern btn-modern-secondary btn-sm" disabled>
+                                                <i class="fas fa-ban"></i>
+                                            </button>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Modern Pagination -->
+            @if (Model.TotalPages > 1)
+            {
+                <div class="modern-pagination-wrapper">
+                    <nav aria-label="Product navigation">
+                        <ul class="pagination pagination-modern justify-content-center">
+                            <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                                <a class="page-link" href="?page=@(Model.CurrentPage - 1)&category=@Model.SelectedCategory&searchTerm=@Model.SearchTerm">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            </li>
+                            
+                            @for (int i = 1; i <= Model.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                    <a class="page-link" href="?page=@i&category=@Model.SelectedCategory&searchTerm=@Model.SearchTerm">@i</a>
+                                </li>
+                            }
+                            
+                            <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                                <a class="page-link" href="?page=@(Model.CurrentPage + 1)&category=@Model.SelectedCategory&searchTerm=@Model.SearchTerm">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            }
+        }
+        else
+        {
+            <!-- Empty State -->
+            <div class="empty-state-modern">
+                <i class="fas fa-search"></i>
+                <h3>No Products Found</h3>
+                <p>We couldn't find any products matching your search criteria.</p>
+                <a asp-action="Index" class="btn btn-modern btn-modern-primary">
+                    <i class="fas fa-redo me-2"></i>View All Products
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+.modern-products-page {
+    padding-bottom: 2rem;
+}
+
+.products-modern-header {
+    background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+    padding: 1.5rem 0;
+    margin-bottom: 1.5rem;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.header-content h2 {
+    color: #a7f3d0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.header-content p {
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.product-stats {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    background: rgba(45, 212, 191, 0.1);
+    border-radius: 8px;
+    border: 1px solid rgba(45, 212, 191, 0.3);
+}
+
+.stat-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #2dd4bf;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.modern-filter-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(45, 212, 191, 0.2);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.filter-form {
+    margin: 0;
+}
+
+.filter-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 1rem;
+    align-items: end;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.filter-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #a7f3d0;
+    margin: 0;
+}
+
+.filter-group label i {
+    margin-right: 0.4rem;
+    font-size: 0.8rem;
+}
+
+.search-group {
+    min-width: 280px;
+}
+
+.search-input-wrapper {
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.9rem;
+}
+
+.search-input {
+    padding-left: 38px !important;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #fff;
+}
+
+.search-input::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.search-input:focus {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #2dd4bf;
+    box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.1);
+}
+
+.category-select {
+    min-width: 160px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #fff;
+}
+
+.category-select:focus {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #2dd4bf;
+    box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.1);
+}
+
+.category-select option {
+    background: #0f172a;
+    color: #fff;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.products-grid-modern {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.modern-product-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(45, 212, 191, 0.15);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.modern-product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(45, 212, 191, 0.2);
+    border-color: rgba(45, 212, 191, 0.4);
+}
+
+.product-image-wrapper {
+    position: relative;
+    height: 180px;
+    overflow: hidden;
+}
+
+.product-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(45, 212, 191, 0.1) 0%, rgba(20, 184, 166, 0.05) 100%);
+}
+
+.product-placeholder i {
+    font-size: 3.5rem;
+    color: rgba(45, 212, 191, 0.3);
+}
+
+.stock-badge-modern {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    backdrop-filter: blur(8px);
+}
+
+.stock-badge-modern.in-stock {
+    background: rgba(16, 185, 129, 0.9);
+    color: #fff;
+}
+
+.stock-badge-modern.low-stock {
+    background: rgba(245, 158, 11, 0.9);
+    color: #000;
+}
+
+.stock-badge-modern.out-of-stock {
+    background: rgba(239, 68, 68, 0.9);
+    color: #fff;
+}
+
+.category-badge-modern {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    background: rgba(45, 212, 191, 0.9);
+    color: #000;
+    backdrop-filter: blur(8px);
+}
+
+.product-details-modern {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.product-name-modern {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #a7f3d0;
+    margin-bottom: 0.5rem;
+    min-height: 2.4rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.product-description-modern {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 0.75rem;
+    flex: 1;
+    line-height: 1.4;
+}
+
+.product-footer-modern {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(45, 212, 191, 0.15);
+}
+
+.price-section-modern {
+    display: flex;
+    flex-direction: column;
+}
+
+.price-label {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+}
+
+.price-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #10b981;
+}
+
+.product-actions-modern {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.modern-pagination-wrapper {
+    margin: 2rem 0;
+}
+
+.pagination-modern .page-link {
+    background: rgba(45, 212, 191, 0.1);
+    border: 1px solid rgba(45, 212, 191, 0.3);
+    color: #2dd4bf;
+    margin: 0 0.2rem;
+    border-radius: 6px;
+}
+
+.pagination-modern .page-link:hover {
+    background: rgba(45, 212, 191, 0.2);
+    border-color: #2dd4bf;
+    color: #a7f3d0;
+}
+
+.pagination-modern .page-item.active .page-link {
+    background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+    border-color: #2dd4bf;
+    color: #000;
+    font-weight: 600;
+}
+
+.pagination-modern .page-item.disabled .page-link {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.empty-state-modern {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0.5) 100%);
+    border-radius: 12px;
+    border: 1px solid rgba(45, 212, 191, 0.2);
+}
+
+.empty-state-modern i {
+    font-size: 4rem;
+    color: rgba(45, 212, 191, 0.3);
+    margin-bottom: 1rem;
+}
+
+.empty-state-modern h3 {
+    color: #a7f3d0;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state-modern p {
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 1.5rem;
+}
+
+/* Responsive */
+@@media (max-width: 1200px) {
+    .products-grid-modern {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+}
+
+@@media (max-width: 992px) {
+    .filter-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .search-group {
+        min-width: 100%;
+    }
+    
+    .filter-actions {
+        width: 100%;
+    }
+    
+    .filter-actions .btn {
+        flex: 1;
+    }
+}
+
+@@media (max-width: 768px) {
+    .products-grid-modern {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 1rem;
+    }
+    
+    .product-image-wrapper {
+        height: 140px;
+    }
+}
+</style>

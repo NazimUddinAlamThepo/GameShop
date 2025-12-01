@@ -1,0 +1,201 @@
+@model IEnumerable<TechHub.Models.ShopStock>
+
+@{
+    ViewData["Title"] = "Shop Stock Management";
+}
+
+<div class="container-fluid modern-dashboard">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div>
+            <h2>
+                <i class="fas fa-boxes me-3"></i>Stock Management
+            </h2>
+            <p class="mb-0">@ViewBag.ShopName - Manage your shop's inventory</p>
+        </div>
+        <div class="header-actions">
+            <a asp-action="AddStock" class="btn btn-modern btn-modern-primary">
+                <i class="fas fa-plus me-2"></i>Add Products
+            </a>
+            <a asp-action="LowStock" class="btn btn-modern btn-modern-warning">
+                <i class="fas fa-exclamation-triangle me-2"></i>Low Stock
+            </a>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <!-- Empty State -->
+        <div class="empty-state-container">
+            <div class="empty-state">
+                <i class="fas fa-boxes"></i>
+                <h3>No Products in Stock</h3>
+                <p>Get started by adding products from the owner's inventory to your shop.</p>
+                <a asp-action="AddStock" class="btn btn-modern btn-modern-primary btn-lg">
+                    <i class="fas fa-plus me-2"></i>Add Products
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Financial Overview Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="financial-card financial-card-info">
+                    <div class="financial-card-icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="financial-card-content">
+                        <div class="financial-card-label">Total Products</div>
+                        <div class="financial-card-value">@Model.Count()</div>
+                        <div class="financial-card-subtitle">Active items</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="financial-card financial-card-warning">
+                    <div class="financial-card-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="financial-card-content">
+                        <div class="financial-card-label">Low Stock Items</div>
+                        <div class="financial-card-value">@Model.Count(s => s.IsLowStock)</div>
+                        <div class="financial-card-subtitle">Need restocking</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="financial-card financial-card-success">
+                    <div class="financial-card-icon">
+                        <i class="fas fa-cubes"></i>
+                    </div>
+                    <div class="financial-card-content">
+                        <div class="financial-card-label">Total Units</div>
+                        <div class="financial-card-value">@Model.Sum(s => s.StockQuantity)</div>
+                        <div class="financial-card-subtitle">In stock</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="financial-card financial-card-primary">
+                    <div class="financial-card-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="financial-card-content">
+                        <div class="financial-card-label">Stock Value</div>
+                        <div class="financial-card-value">$@Model.Sum(s => s.StockQuantity * (s.Product != null ? s.Product.Price : 0)).ToString("N0")</div>
+                        <div class="financial-card-subtitle">Total inventory value</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Items as Cards -->
+        <div class="section-header mb-4">
+            <h3><i class="fas fa-list me-2"></i>Current Stock</h3>
+        </div>
+
+        <div class="row g-3">
+            @foreach (var item in Model.OrderBy(s => s.Product != null ? s.Product.Name : string.Empty))
+            {
+                <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                    <div class="shop-card-compact card h-100 shadow-sm @(item.IsLowStock ? "low-stock-card" : "")">
+                        <div class="card-body d-flex flex-column p-3">
+                            <div class="d-flex align-items-start">
+                                <div class="compact-image me-3">
+                                    @if (item.Product != null && !string.IsNullOrEmpty(item.Product.ImageUrl))
+                                    {
+                                        <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="img-fluid rounded">
+                                    }
+                                    else
+                                    {
+                                        <div class="compact-no-image d-flex align-items-center justify-content-center rounded bg-secondary text-white">
+                                            <i class="fas fa-box fa-2x"></i>
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <h6 class="mb-1 shop-card-title">@(item.Product != null ? item.Product.Name : "(Unknown)")</h6>
+                                        <div class="text-end">
+                                            @if (item.IsLowStock)
+                                            {
+                                                <span class="badge bg-warning text-dark">Low</span>
+                                            }
+                                            else if (!item.IsActive)
+                                            {
+                                                <span class="badge bg-danger">Inactive</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success">In Stock</span>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <div class="small text-muted mb-2">@(item.Product != null ? item.Product.Category.ToString() : "N/A")</div>
+
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <div class="stat small text-muted">Qty: <span class="fw-semibold @(item.IsLowStock ? "text-warning" : "text-success")">@item.StockQuantity</span></div>
+                                        <div class="stat small text-muted">Min: <span class="fw-semibold">@item.MinimumStockLevel</span></div>
+                                        <div class="stat small text-muted">Unit: <span class="fw-semibold text-success">$@(item.Product != null ? item.Product.Price.ToString("N2") : "0.00")</span></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 d-flex justify-content-between align-items-center">
+                                <div class="text-muted small">Updated: @item.LastUpdated.ToString("MMM dd, yyyy")</div>
+                                <div>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning me-1">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form asp-action="Remove" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Remove this product from shop inventory?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+/* Visual helpers */
+.low-stock-card {
+    border: 2px solid #f59e0b !important;
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.15) !important;
+}
+.low-stock-card .shop-card-title { color: #f59e0b !important; }
+
+.stock-details { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.03); }
+.stock-detail-row { display:flex; justify-content:space-between; align-items:center; padding:0.45rem 0; border-bottom:1px solid rgba(255,255,255,0.03); }
+.stock-detail-row:last-child{border-bottom:none}
+.stock-label{ font-size:0.85rem; color:rgba(255,255,255,0.7) }
+.stock-value{ font-size:0.95rem; font-weight:600; color:#a7f3d0 }
+
+.shop-card-no-image{ width:100%; height:200px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg, rgba(45,212,191,0.06), rgba(20,184,166,0.03)) }
+.shop-card-no-image i{ font-size:3.6rem; color:rgba(45,212,191,0.28) }
+
+.modern-dashboard{ padding:2rem 1rem }
+
+/* Compact Shop Stock Card Styles (bigger) */
+.shop-card-compact.card{ border-radius:12px; overflow:hidden }
+.shop-card-compact .compact-image{ width:92px; height:92px; flex:0 0 92px }
+.compact-image img{ width:92px; height:92px; object-fit:cover; border-radius:10px }
+.compact-no-image{ width:92px; height:92px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg, rgba(14,165,233,0.08), rgba(59,130,246,0.04)) }
+.shop-card-title{ font-size:1.02rem; margin:0 }
+.shop-card-compact .stat{ min-width:100px }
+.shop-card-compact .card-body{ padding:1.1rem !important }
+.shop-card-compact .btn-sm{ padding:0.34rem 0.6rem; font-size:0.9rem }
+
+@@media (max-width: 576px) {
+    .compact-image, .compact-no-image, .compact-image img { width:64px; height:64px }
+}
+</style>

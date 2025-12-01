@@ -1,0 +1,546 @@
+@model IEnumerable<TechHub.Models.ShopStock>
+
+@{
+    ViewData["Title"] = "Point of Sale";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="text-success">
+                <i class="fas fa-cash-register me-2"></i>Point of Sale - @ViewBag.ShopName
+            </h2>
+            <p class="text-muted">Process customer sales and transactions</p>
+        </div>
+        <div class="col-auto">
+            <button type="button" class="btn btn-outline-primary" onclick="clearCart()">
+                <i class="fas fa-trash me-1"></i>Clear Cart
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Products Section -->
+        <div class="col-lg-8">
+            <div class="card bg-secondary text-light">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-boxes me-2"></i>Available Products
+                    </h5>
+                </div>
+                <div class="card-body">
+                        <div id="posWarning" class="alert alert-danger" style="display:none;">
+                            <strong>Please provide a customer phone number to apply discounts and record the sale.</strong>
+                        </div>
+                    @if (!Model.Any())
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            No products available for sale. Please add stock first.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row">
+                            @foreach (var stock in Model)
+                            {
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="card bg-dark text-light h-100 product-card" data-stock-id="@stock.Id" data-price="@(stock.Product != null ? stock.Product.Price.ToString() : "0")">
+                                        @if (stock.Product != null && !string.IsNullOrEmpty(stock.Product.ImageUrl))
+                                        {
+                                            <img src="@stock.Product.ImageUrl" class="card-img-top" alt="@stock.Product.Name" style="height: 150px; object-fit: cover;">
+                                        }
+                                        <div class="card-body d-flex flex-column">
+                                            <h6 class="card-title">@(stock.Product != null ? stock.Product.Name : "(unknown)")</h6>
+                                            <p class="card-text small">@(stock.Product != null ? stock.Product.Category.ToString() : "(n/a)")</p>
+                                            <div class="mt-auto">
+                                                <p class="card-text">
+                                                    <strong>$@(stock.Product != null ? stock.Product.Price.ToString("N2") : "0.00")</strong>
+                                                </p>
+                                                <p class="card-text">
+                                                    <small class="@(stock.IsLowStock ? "text-warning" : "text-success")">
+                                                        Stock: @stock.StockQuantity
+                                                        @if (stock.IsLowStock)
+                                                        {
+                                                            <i class="fas fa-exclamation-triangle"></i>
+                                                        }
+                                                    </small>
+                                                </p>
+                                                <button type="button" class="btn btn-primary btn-sm w-100" onclick="addToCart(@stock.Id, '@(stock.Product != null ? stock.Product.Name : "(unknown)")', @(stock.Product != null ? stock.Product.Price : 0), @stock.StockQuantity)">
+                                                    <i class="fas fa-plus me-1"></i>Add to Cart
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Cart and Customer Section -->
+        <div class="col-lg-4">
+            <!-- Hidden antiforgery token for AJAX POSTs -->
+            <form id="antiForgeryForm" style="display:none">@Html.AntiForgeryToken()</form>
+            <!-- Customer Lookup -->
+            <div class="card bg-secondary text-light mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user me-2"></i>Customer Lookup
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="customerPhone" class="form-label">Phone Number</label>
+                        <div class="input-group">
+                            <input type="tel" id="customerPhone" class="form-control" placeholder="Enter phone number">
+                            <button type="button" class="btn btn-outline-info" onclick="lookupCustomer()">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="customerInfo" style="display: none;">
+                        <div class="alert alert-success">
+                            <h6 id="customerName"></h6>
+                            <p class="mb-1">Tier: <span id="customerTier"></span></p>
+                            <p class="mb-0">Discount: <span id="customerDiscount"></span>%</p>
+                        </div>
+                    </div>
+
+                    <div id="newCustomerSection" style="display: none;">
+                        <div class="alert alert-warning">
+                            <p class="mb-2">Customer not found. Choose an option:</p>
+                            <div class="mb-3">
+                                <select id="customerOption" class="form-select" onchange="toggleCustomerOptions()">
+                                    <option value="">Select an option...</option>
+                                    <option value="create">Create Account</option>
+                                    <option value="continue">Continue Without Account</option>
+                                </select>
+                            </div>
+                            
+                            <div id="createAccountFields" style="display: none;">
+                                <div class="mb-2">
+                                    <input type="text" id="newCustomerName" class="form-control" placeholder="Customer Name (Required)" required>
+                                </div>
+                                <div class="mb-2">
+                                    <input type="email" id="newCustomerEmail" class="form-control" placeholder="Email Address (Required)" required>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-success" onclick="createNewCustomer()">
+                                    <i class="fas fa-user-plus me-1"></i>Create Account
+                                </button>
+                            </div>
+                            
+                            <div id="continueWithoutAccount" style="display: none;">
+                                <p class="text-muted mb-2">Proceed with phone number only (no account will be created)</p>
+                                <button type="button" class="btn btn-sm btn-primary" onclick="continueWithoutAccount()">
+                                    <i class="fas fa-arrow-right me-1"></i>Continue Without Account
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shopping Cart -->
+            <div class="card bg-secondary text-light">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-shopping-cart me-2"></i>Shopping Cart
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="cartItems"></div>
+                    
+                    <div id="cartSummary" style="display: none;">
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">$0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Discount:</span>
+                            <span id="discount">$0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <strong>Total:</strong>
+                            <strong id="total">$0.00</strong>
+                        </div>
+                        <hr>
+                        <button type="button" class="btn btn-success w-100" onclick="processSale()">
+                            <i class="fas fa-credit-card me-1"></i>Process Sale (NO CASH)
+                        </button>
+                    </div>
+
+                    <div id="emptyCart" class="text-center text-muted">
+                        <i class="fas fa-shopping-cart fa-2x mb-2"></i>
+                        <p>Cart is empty</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sale Success Modal -->
+<div class="modal fade" id="saleSuccessModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content bg-secondary text-light">
+            <div class="modal-header bg-success">
+                <h5 class="modal-title">
+                    <i class="fas fa-check-circle me-2"></i>Sale Completed
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="saleDetails"></div>
+                <div id="lowStockWarnings"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Continue</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let cart = [];
+    let currentCustomer = null;
+
+    function addToCart(stockId, productName, price, availableStock) {
+        // Check if product already in cart
+        let existingItem = cart.find(item => item.stockId === stockId);
+        
+        if (existingItem) {
+            existingItem.quantity++;
+        } else {
+            cart.push({
+                stockId: stockId,
+                productName: productName,
+                price: price,
+                quantity: 1,
+                availableStock: availableStock
+            });
+        }
+        
+        updateCartDisplay();
+        
+        // Visual feedback
+        let productCard = document.querySelector(`[data-stock-id="${stockId}"]`);
+        productCard.classList.add('border-success');
+        setTimeout(() => productCard.classList.remove('border-success'), 500);
+    }
+
+    function removeFromCart(stockId) {
+        cart = cart.filter(item => item.stockId !== stockId);
+        updateCartDisplay();
+    }
+
+    function updateQuantity(stockId, newQuantity) {
+        if (newQuantity <= 0) {
+            removeFromCart(stockId);
+            return;
+        }
+        
+        let item = cart.find(item => item.stockId === stockId);
+        if (item) {
+            item.quantity = newQuantity;
+            updateCartDisplay();
+        }
+    }
+
+    function updateCartDisplay() {
+        const cartItemsDiv = document.getElementById('cartItems');
+        const cartSummaryDiv = document.getElementById('cartSummary');
+        const emptyCartDiv = document.getElementById('emptyCart');
+        
+        if (cart.length === 0) {
+            cartItemsDiv.innerHTML = '';
+            cartSummaryDiv.style.display = 'none';
+            emptyCartDiv.style.display = 'block';
+            return;
+        }
+        
+        emptyCartDiv.style.display = 'none';
+        cartSummaryDiv.style.display = 'block';
+        
+        let html = '';
+        let subtotal = 0;
+        
+        cart.forEach(item => {
+            let itemTotal = item.price * item.quantity;
+            subtotal += itemTotal;
+            
+            html += `
+                <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-dark rounded">
+                    <div class="flex-grow-1">
+                        <small class="d-block">${item.productName}</small>
+                        <small class="text-muted">$${item.price.toFixed(2)} each</small>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick="updateQuantity(${item.stockId}, ${item.quantity - 1})">-</button>
+                        <span class="mx-2">${item.quantity}</span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary me-2" onclick="updateQuantity(${item.stockId}, ${item.quantity + 1})">+</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeFromCart(${item.stockId})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+        
+        cartItemsDiv.innerHTML = html;
+        
+        // Calculate totals
+        let discountPercentage = currentCustomer ? currentCustomer.discountPercentage : 0;
+        let discountAmount = subtotal * (discountPercentage / 100);
+        let total = subtotal - discountAmount;
+        
+        document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+        document.getElementById('discount').textContent = `$${discountAmount.toFixed(2)} (${discountPercentage}%)`;
+        document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+    }
+
+    function clearCart() {
+        cart = [];
+        updateCartDisplay();
+    }
+
+    function lookupCustomer() {
+        const phoneNumber = document.getElementById('customerPhone').value.trim();
+        if (!phoneNumber) {
+            alert('Please enter a phone number');
+            return;
+        }
+        
+        fetch('/PointOfSale/LookupCustomer', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `phoneNumber=${encodeURIComponent(phoneNumber)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                currentCustomer = data.customer;
+                document.getElementById('customerName').textContent = data.customer.name;
+                document.getElementById('customerTier').textContent = data.customer.tier;
+                document.getElementById('customerDiscount').textContent = data.customer.discountPercentage;
+                document.getElementById('customerInfo').style.display = 'block';
+                document.getElementById('newCustomerSection').style.display = 'none';
+                updateCartDisplay(); // Refresh to show discount
+            } else {
+                currentCustomer = null;
+                document.getElementById('customerInfo').style.display = 'none';
+                document.getElementById('newCustomerSection').style.display = 'block';
+                updateCartDisplay();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error looking up customer');
+        });
+    }
+
+    function toggleCustomerOptions() {
+        const option = document.getElementById('customerOption').value;
+        const createFields = document.getElementById('createAccountFields');
+        const continueSection = document.getElementById('continueWithoutAccount');
+        
+        if (option === 'create') {
+            createFields.style.display = 'block';
+            continueSection.style.display = 'none';
+        } else if (option === 'continue') {
+            createFields.style.display = 'none';
+            continueSection.style.display = 'block';
+        } else {
+            createFields.style.display = 'none';
+            continueSection.style.display = 'none';
+        }
+    }
+
+    function createNewCustomer() {
+        const name = document.getElementById('newCustomerName').value.trim();
+        const email = document.getElementById('newCustomerEmail').value.trim();
+        
+        if (!name) {
+            alert('Please enter customer name');
+            return;
+        }
+        if (!email) {
+            alert('Please enter email address');
+            return;
+        }
+        
+        const phone = document.getElementById('customerPhone').value.trim();
+        if (!phone) {
+            alert('Please enter phone number before creating customer');
+            return;
+        }
+
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+        const form = new URLSearchParams();
+        form.append('phone', phone);
+        form.append('name', name);
+        form.append('gmail', email);
+
+        fetch('/PointOfSale/CreateCustomer', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'RequestVerificationToken': token
+            },
+            body: form.toString()
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                currentCustomer = data.customer;
+                document.getElementById('customerName').textContent = data.customer.name + ' (New Account)';
+                document.getElementById('customerTier').textContent = data.customer.tier;
+                document.getElementById('customerDiscount').textContent = data.customer.discountPercentage;
+                document.getElementById('customerInfo').style.display = 'block';
+                document.getElementById('newCustomerSection').style.display = 'none';
+                updateCartDisplay();
+            } else {
+                alert('Failed to create customer: ' + (data.message || 'Unknown error'));
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Error creating customer');
+        });
+    }
+
+    function continueWithoutAccount() {
+        const phone = document.getElementById('customerPhone').value.trim();
+        if (!phone) {
+            alert('Phone number is required');
+            return;
+        }
+        
+        // Set a temporary customer for display purposes (no account created)
+        currentCustomer = {
+            id: null,
+            name: 'Walk-in Customer',
+            phone: phone,
+            tier: 'Bronze',
+            discountPercentage: 5 // Default walk-in discount
+        };
+        
+        document.getElementById('customerName').textContent = 'Walk-in Customer (' + phone + ')';
+        document.getElementById('customerTier').textContent = 'Bronze';
+        document.getElementById('customerDiscount').textContent = '5';
+        document.getElementById('customerInfo').style.display = 'block';
+        document.getElementById('newCustomerSection').style.display = 'none';
+        updateCartDisplay();
+    }    function processSale() {
+        if (cart.length === 0) {
+            alert('Cart is empty');
+            return;
+        }
+        
+        const customerPhone = document.getElementById('customerPhone').value.trim();
+        // Require phone number before processing sale
+        if (!customerPhone) {
+            document.getElementById('posWarning').style.display = 'block';
+            return;
+        } else {
+            document.getElementById('posWarning').style.display = 'none';
+        }
+        const customerName = document.getElementById('newCustomerName').value.trim();
+        const createNewCustomer = document.getElementById('newCustomerSection').style.display !== 'none' && customerName;
+        
+        const saleData = {
+            Items: cart.map(item => ({
+                ShopStockId: item.stockId,
+                Quantity: item.quantity
+            })),
+            CustomerPhone: customerPhone,
+            CustomerName: customerName,
+            CreateNewCustomer: createNewCustomer
+        };
+        
+        fetch('/PointOfSale/ProcessSale', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+            },
+            body: JSON.stringify(saleData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Show success modal
+                let detailsHtml = `
+                    <p><strong>Sale ID:</strong> ${data.saleId}</p>
+                    <p><strong>Customer:</strong> ${data.customerName}</p>
+                    <p><strong>Subtotal:</strong> $${data.subTotal}</p>
+                    <p><strong>Discount:</strong> $${data.discountAmount} (${data.discountPercentage}%)</p>
+                    <p><strong>Total:</strong> $${data.totalAmount}</p>
+                `;
+                
+                document.getElementById('saleDetails').innerHTML = detailsHtml;
+                
+                if (data.lowStockWarnings && data.lowStockWarnings.length > 0) {
+                    let warningsHtml = '<div class="alert alert-warning mt-3"><h6>Low Stock Warnings:</h6><ul>';
+                    data.lowStockWarnings.forEach(warning => {
+                        warningsHtml += `<li>${warning}</li>`;
+                    });
+                    warningsHtml += '</ul></div>';
+                    document.getElementById('lowStockWarnings').innerHTML = warningsHtml;
+                } else {
+                    document.getElementById('lowStockWarnings').innerHTML = '';
+                }
+                
+                // Clear cart and customer
+                clearCart();
+                currentCustomer = null;
+                document.getElementById('customerPhone').value = '';
+                document.getElementById('newCustomerName').value = '';
+                document.getElementById('newCustomerEmail').value = '';
+                document.getElementById('customerOption').value = '';
+                document.getElementById('customerInfo').style.display = 'none';
+                document.getElementById('newCustomerSection').style.display = 'none';
+                document.getElementById('createAccountFields').style.display = 'none';
+                document.getElementById('continueWithoutAccount').style.display = 'none';
+                
+                // Show modal
+                new bootstrap.Modal(document.getElementById('saleSuccessModal')).show();
+            } else {
+                alert('Error processing sale: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error processing sale');
+        });
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        updateCartDisplay();
+    });
+</script>
+
+<style>
+    .product-card {
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0,123,255,0.3);
+    }
+    
+    .border-success {
+        border: 2px solid #198754 !important;
+    }
+</style>
+}

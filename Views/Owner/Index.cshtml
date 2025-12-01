@@ -1,0 +1,674 @@
+@{
+    ViewData["Title"] = "Owner Dashboard - Analytics";
+}
+
+<!-- Include Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+    /* Modern Analytical Dashboard */
+    .analytics-dashboard {
+        padding: 1rem 0;
+    }
+
+    /* Hero Header */
+    .dashboard-hero {
+        background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .dashboard-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(45,212,191,0.15) 0%, transparent 70%);
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-title {
+        color: #a7f3d0;
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .hero-subtitle {
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 0;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: 1px solid rgba(45,212,191,0.2);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .kpi-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #2dd4bf, #14b8a6);
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 30px rgba(45,212,191,0.2);
+    }
+
+    .kpi-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .kpi-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #2dd4bf, #14b8a6);
+        box-shadow: 0 4px 15px rgba(45,212,191,0.3);
+    }
+
+    .kpi-icon i {
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .kpi-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #a7f3d0;
+        margin-bottom: 0.5rem;
+    }
+
+    .kpi-label {
+        color: #94a3b8;
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .kpi-change {
+        font-size: 0.85rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        display: inline-block;
+    }
+
+    .kpi-change.positive {
+        background: rgba(16,185,129,0.15);
+        color: #10b981;
+    }
+
+    .kpi-change.neutral {
+        background: rgba(59,130,246,0.15);
+        color: #3b82f6;
+    }
+
+    /* Charts Section */
+    .charts-section {
+        margin-bottom: 2rem;
+    }
+
+    .chart-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .chart-card {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: 1px solid rgba(45,212,191,0.15);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(45,212,191,0.1);
+    }
+
+    .chart-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .chart-title i {
+        color: #2dd4bf;
+    }
+
+    .chart-body {
+        position: relative;
+        height: 300px;
+    }
+
+    /* Action Cards */
+    .action-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .action-card {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-radius: 14px;
+        padding: 1.5rem;
+        border: 1px solid rgba(45,212,191,0.15);
+        transition: all 0.3s ease;
+    }
+
+    .action-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(45,212,191,0.2);
+        border-color: rgba(45,212,191,0.3);
+    }
+
+    .action-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 14px;
+        background: rgba(45,212,191,0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+    .action-icon i {
+        font-size: 1.8rem;
+        color: #2dd4bf;
+    }
+
+    .action-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #e2e8f0;
+        margin-bottom: 0.5rem;
+    }
+
+    .action-description {
+        color: #94a3b8;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+
+    .action-button {
+        display: inline-block;
+        padding: 0.65rem 1.25rem;
+        background: linear-gradient(135deg, #2dd4bf, #14b8a6);
+        color: white;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .action-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(45,212,191,0.3);
+        color: white;
+    }
+
+    @@media (max-width: 768px) {
+        .kpi-grid {
+            grid-template-columns: 1fr;
+        }
+        .chart-row {
+            grid-template-columns: 1fr;
+        }
+        .chart-body {
+            height: 250px;
+        }
+    }
+</style>
+
+<div class="analytics-dashboard">
+    <!-- Hero Header -->
+    <div class="dashboard-hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <i class="fas fa-chart-line"></i>
+                Business Analytics Dashboard
+            </h1>
+            <p class="hero-subtitle">Real-time insights and performance metrics</p>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+            </div>
+            <div class="kpi-value">$@((ViewBag.TotalAllSalesRevenue ?? 0m).ToString("N2"))</div>
+            <div class="kpi-label">Total Revenue</div>
+            <span class="kpi-change positive">
+                <i class="fas fa-arrow-up"></i> All Sales
+            </span>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+            <div class="kpi-value">$@((ViewBag.TotalAllSalesProfit ?? 0m).ToString("N2"))</div>
+            <div class="kpi-label">Total Profit</div>
+            <span class="kpi-change positive">
+                <i class="fas fa-arrow-up"></i> Combined
+            </span>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+            </div>
+            <div class="kpi-value">@(ViewBag.TotalAllSalesCount ?? 0)</div>
+            <div class="kpi-label">Total Orders</div>
+            <span class="kpi-change neutral">
+                <i class="fas fa-info-circle"></i> Online + Shop
+            </span>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+            <div class="kpi-value">@(ViewBag.TotalUsers ?? 0)</div>
+            <div class="kpi-label">Total Customers</div>
+            <span class="kpi-change positive">
+                <i class="fas fa-user-plus"></i> @(ViewBag.NewUsersThisMonth ?? 0) this month
+            </span>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon">
+                    <i class="fas fa-boxes"></i>
+                </div>
+            </div>
+            <div class="kpi-value">@(ViewBag.TotalProducts ?? 0)</div>
+            <div class="kpi-label">Products</div>
+            <span class="kpi-change neutral">
+                <i class="fas fa-check-circle"></i> @(ViewBag.ActiveProducts ?? 0) active
+            </span>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div class="kpi-icon">
+                    <i class="fas fa-warehouse"></i>
+                </div>
+            </div>
+            <div class="kpi-value">$@((ViewBag.StockValue ?? 0m).ToString("N2"))</div>
+            <div class="kpi-label">Stock Value</div>
+            <span class="kpi-change neutral">
+                <i class="fas fa-box"></i> Inventory
+            </span>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-section">
+        <div class="chart-row">
+            <!-- Revenue Breakdown Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-chart-pie"></i>
+                        Revenue Breakdown
+                    </h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Sales Performance Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-chart-bar"></i>
+                        Sales Performance
+                    </h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-row">
+            <!-- Financial Overview Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-money-bill-wave"></i>
+                        Financial Overview
+                    </h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="financialChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Inventory Status Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-box-open"></i>
+                        Inventory Status
+                    </h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="inventoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Cards -->
+    <div class="action-grid">
+        <div class="action-card">
+            <div class="action-icon">
+                <i class="fas fa-boxes"></i>
+            </div>
+            <h4 class="action-title">Stock Management</h4>
+            <p class="action-description">Manage inventory, add new products, and monitor stock levels</p>
+            <a asp-action="Stock" class="action-button">
+                <i class="fas fa-warehouse me-2"></i>Manage Stock
+            </a>
+        </div>
+
+        <div class="action-card">
+            <div class="action-icon">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <h4 class="action-title">Order Management</h4>
+            <p class="action-description">View and manage customer orders and deliveries</p>
+            <a asp-action="OrderManagement" class="action-button">
+                <i class="fas fa-list me-2"></i>View Orders
+            </a>
+        </div>
+
+        <div class="action-card">
+            <div class="action-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <h4 class="action-title">User Management</h4>
+            <p class="action-description">View and manage registered users and accounts</p>
+            <a asp-action="Users" class="action-button">
+                <i class="fas fa-user-cog me-2"></i>Manage Users
+            </a>
+        </div>
+
+        <div class="action-card">
+            <div class="action-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h4 class="action-title">Customer Analytics</h4>
+            <p class="action-description">Detailed analytics and tier performance metrics</p>
+            <a asp-action="UserAnalytics" class="action-button">
+                <i class="fas fa-analytics me-2"></i>View Analytics
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Chart.js Configuration
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.borderColor = 'rgba(45,212,191,0.1)';
+    Chart.defaults.font.family = "'Inter', sans-serif";
+
+    // Revenue Breakdown Pie Chart
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(revenueCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Online Sales', 'Shop Sales', 'Tax Collected'],
+            datasets: [{
+                data: [
+                    @(ViewBag.TotalRevenue ?? 0m),
+                    @(ViewBag.TotalShopSalesRevenue ?? 0m),
+                    @(ViewBag.TotalTax ?? 0m)
+                ],
+                backgroundColor: [
+                    'rgba(45, 212, 191, 0.8)',
+                    'rgba(16, 185, 129, 0.8)',
+                    'rgba(59, 130, 246, 0.8)'
+                ],
+                borderColor: [
+                    '#2dd4bf',
+                    '#10b981',
+                    '#3b82f6'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        usePointStyle: true,
+                        font: { size: 12 }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': $' + context.parsed.toFixed(2);
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Sales Performance Bar Chart
+    const salesCtx = document.getElementById('salesChart').getContext('2d');
+    new Chart(salesCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Online Orders', 'Shop Sales', 'Total Orders'],
+            datasets: [{
+                label: 'Order Count',
+                data: [
+                    @(ViewBag.TotalOrders ?? 0),
+                    @(ViewBag.TotalShopSalesCount ?? 0),
+                    @(ViewBag.TotalAllSalesCount ?? 0)
+                ],
+                backgroundColor: 'rgba(45, 212, 191, 0.6)',
+                borderColor: '#2dd4bf',
+                borderWidth: 2,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(45,212,191,0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Financial Overview Chart
+    const financialCtx = document.getElementById('financialChart').getContext('2d');
+    new Chart(financialCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Revenue', 'Profit', 'Stock Value', 'Potential Revenue'],
+            datasets: [{
+                label: 'Amount ($)',
+                data: [
+                    @(ViewBag.TotalAllSalesRevenue ?? 0m),
+                    @(ViewBag.TotalAllSalesProfit ?? 0m),
+                    @(ViewBag.StockValue ?? 0m),
+                    @(ViewBag.PotentialRevenue ?? 0m)
+                ],
+                backgroundColor: [
+                    'rgba(16, 185, 129, 0.6)',
+                    'rgba(45, 212, 191, 0.6)',
+                    'rgba(251, 191, 36, 0.6)',
+                    'rgba(139, 92, 246, 0.6)'
+                ],
+                borderColor: [
+                    '#10b981',
+                    '#2dd4bf',
+                    '#fbbf24',
+                    '#8b5cf6'
+                ],
+                borderWidth: 2,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return '$' + context.parsed.y.toFixed(2);
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(45,212,191,0.05)'
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + value;
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Inventory Status Doughnut Chart
+    const inventoryCtx = document.getElementById('inventoryChart').getContext('2d');
+    new Chart(inventoryCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Active Products', 'Low Stock Items', 'Out of Stock'],
+            datasets: [{
+                data: [
+                    @(ViewBag.ActiveProducts ?? 0) - @(ViewBag.LowStockProducts ?? 0),
+                    @(ViewBag.LowStockProducts ?? 0),
+                    @(ViewBag.TotalProducts ?? 0) - @(ViewBag.ActiveProducts ?? 0)
+                ],
+                backgroundColor: [
+                    'rgba(16, 185, 129, 0.8)',
+                    'rgba(251, 191, 36, 0.8)',
+                    'rgba(239, 68, 68, 0.8)'
+                ],
+                borderColor: [
+                    '#10b981',
+                    '#fbbf24',
+                    '#ef4444'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        usePointStyle: true,
+                        font: { size: 12 }
+                    }
+                }
+            }
+        }
+    });
+</script>
+}

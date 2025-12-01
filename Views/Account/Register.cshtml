@@ -1,0 +1,108 @@
+@* 
+    Registration Page - New user signup form
+    Allows visitors to create an Easy Games account for shopping
+    Includes validation and user-friendly field organization
+*@
+@model TechHub.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/auth.css" />
+}
+
+@* Centered registration form container *@
+<div class="auth-container">
+    <div class="row justify-content-center w-100">
+        <div class="col-md-8 col-lg-7">
+            @* Registration card with welcoming header *@
+            <div class="card auth-card">
+                @* Welcome header with branding *@
+                <div class="auth-header">
+                    <div class="auth-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h3>Join Easy Games</h3>
+                    <p>Create your account to start shopping</p>
+                </div>
+
+                <div class="auth-body">
+                    <form asp-action="Register" method="post" class="auth-form">
+                        <div asp-validation-summary="ModelOnly" class="text-danger validation-summary-errors mb-3"></div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label asp-for="FirstName" class="form-label">
+                                    <i class="fas fa-user"></i>First Name
+                                </label>
+                                <input asp-for="FirstName" class="form-control" placeholder="Enter your first name" />
+                                <span asp-validation-for="FirstName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label asp-for="LastName" class="form-label">
+                                    <i class="fas fa-user"></i>Last Name
+                                </label>
+                                <input asp-for="LastName" class="form-control" placeholder="Enter your last name" />
+                                <span asp-validation-for="LastName" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Email" class="form-label">
+                                <i class="fas fa-envelope"></i>Email Address
+                            </label>
+                            <input asp-for="Email" class="form-control" placeholder="Enter your email address" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label asp-for="Password" class="form-label">
+                                    <i class="fas fa-lock"></i>Password
+                                </label>
+                                <input asp-for="Password" class="form-control" placeholder="Create a password" />
+                                <span asp-validation-for="Password" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label asp-for="ConfirmPassword" class="form-label">
+                                    <i class="fas fa-lock"></i>Confirm Password
+                                </label>
+                                <input asp-for="ConfirmPassword" class="form-control" placeholder="Confirm your password" />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Address" class="form-label">
+                                <i class="fas fa-map-marker-alt"></i>Address
+                            </label>
+                            <textarea asp-for="Address" class="form-control" rows="2" placeholder="Enter your address" data-val="false"></textarea>
+                            <span asp-validation-for="Address" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-submit">
+                                <i class="fas fa-user-plus me-2"></i>Create Account
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="auth-footer">
+                    <p>Already have an account? 
+                        <a asp-action="Login" class="auth-link">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>Sign in here</span>
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Include validation scripts for client-side form validation *@
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

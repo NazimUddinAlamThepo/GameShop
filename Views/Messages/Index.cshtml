@@ -1,0 +1,292 @@
+@model IEnumerable<TechHub.ViewModels.MessageViewModel>
+@{
+    ViewData["Title"] = "My Messages";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/cart.css" />
+    <style>
+        .message-card {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.4) 0%, rgba(31, 41, 55, 0.4) 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(96, 165, 250, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .message-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(180deg, #f59e0b 0%, #ef4444 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .message-card.unread::before {
+            opacity: 1;
+        }
+        
+        .message-card.unread {
+            border-color: rgba(96, 165, 250, 0.5);
+            box-shadow: 0 10px 40px rgba(96, 165, 250, 0.4);
+        }
+        
+        .message-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(96, 165, 250, 0.3);
+            border-color: rgba(96, 165, 250, 0.4);
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content-space-between;
+            align-items-flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .message-title-section {
+            flex: 1;
+        }
+        
+        .message-title {
+            color: #60a5fa;
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .badge-new {
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @@keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.05);
+            }
+        }
+        
+        .badge-type {
+            background: rgba(96, 165, 250, 0.2);
+            border: 1px solid rgba(96, 165, 250, 0.4);
+            color: #60a5fa;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .badge-type.all-users { background: rgba(96, 165, 250, 0.2); border-color: rgba(96, 165, 250, 0.4); color: #60a5fa; }
+        .badge-type.tier-based { background: rgba(251, 191, 36, 0.2); border-color: rgba(251, 191, 36, 0.4); color: #fbbf24; }
+        .badge-type.gmail-users { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.4); color: #10b981; }
+        .badge-type.personal { background: rgba(168, 85, 247, 0.2); border-color: rgba(168, 85, 247, 0.4); color: #a855f7; }
+        
+        .message-sender {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+        
+        .message-sender strong {
+            color: #10b981;
+            font-weight: 700;
+        }
+        
+        .message-preview {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 0;
+        }
+        
+        .message-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            margin-left: 20px;
+        }
+        
+        .message-date {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            text-align: right;
+        }
+        
+        .message-time {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85rem;
+        }
+        
+        .btn-read {
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 24px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+            font-size: 0.9rem;
+        }
+        
+        .btn-read:hover {
+            background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+            color: white;
+        }
+        
+        .message-count-badge {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.2) 0%, rgba(6, 182, 212, 0.2) 100%);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 15px;
+            padding: 10px 20px;
+            color: #60a5fa;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        @@media (max-width: 768px) {
+            .message-header {
+                flex-direction: column;
+            }
+            
+            .message-meta {
+                margin-left: 0;
+                margin-top: 15px;
+                align-items: flex-start;
+                flex-direction: row;
+                justify-content: space-between;
+                width: 100%;
+            }
+            
+            .message-date,
+            .message-time {
+                text-align: left;
+            }
+        }
+    </style>
+}
+
+<div class="cart-page-container">
+    <div class="container">
+        <div class="cart-header">
+            <h2><i class="fas fa-envelope me-3"></i>My Messages</h2>
+            <div class="d-flex justify-content-between align-items-center">
+                <p class="mb-0">Your important notifications and updates</p>
+                <div class="message-count-badge">
+                    <i class="fas fa-inbox me-2"></i>@Model.Count() message(s)
+                </div>
+            </div>
+        </div>
+
+            @if (!Model.Any())
+            {
+                <div class="empty-cart">
+                    <i class="fas fa-inbox"></i>
+                    <h4>No messages yet</h4>
+                    <p>When the admin sends messages, they will appear here.</p>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                        <i class="fas fa-home me-2"></i>Go to Home
+                    </a>
+                </div>
+            }
+            else
+            {
+                @foreach (var messageViewModel in Model)
+                {
+                    var message = messageViewModel.Message;
+                    <div class="message-card @(!messageViewModel.IsReadByCurrentUser ? "unread" : "")">
+                        <div class="message-header">
+                            <div class="message-title-section">
+                                <div class="message-title">
+                                    <span>@message.Subject</span>
+                                    @if (!messageViewModel.IsReadByCurrentUser)
+                                    {
+                                        <span class="badge-new">New</span>
+                                    }
+                                    @switch (message.MessageType)
+                                    {
+                                        case MessageType.AllUsers:
+                                            <span class="badge-type all-users">All Users</span>
+                                            break;
+                                        case MessageType.TierBased:
+                                            <span class="badge-type tier-based">@message.TargetTier Tier</span>
+                                            break;
+                                        case MessageType.GmailUsers:
+                                            <span class="badge-type gmail-users">Gmail Users</span>
+                                            break;
+                                        case MessageType.Personal:
+                                            <span class="badge-type personal">Personal</span>
+                                            break;
+                                    }
+                                </div>
+                                <p class="message-sender">
+                                    From: <strong>@message.Sender.FullName</strong>
+                                </p>
+                                <p class="message-preview">
+                                    @{
+                                        var preview = message.Content.Length > 200 ? 
+                                            message.Content.Substring(0, 200) + "..." : 
+                                            message.Content;
+                                    }
+                                    @Html.Raw(preview)
+                                </p>
+                            </div>
+                            <div class="message-meta">
+                                <div>
+                                    <div class="message-date">
+                                        <i class="far fa-calendar me-1"></i>@message.SentDate.ToString("MMM dd, yyyy")
+                                    </div>
+                                    <div class="message-time">
+                                        <i class="far fa-clock me-1"></i>@message.SentDate.ToString("HH:mm")
+                                    </div>
+                                </div>
+                                <a asp-action="Details" asp-route-id="@message.Id" class="btn-read">
+                                    <i class="fas fa-eye me-1"></i>Read
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Page-specific behavior can call refreshUnreadBadge() if needed
+        document.addEventListener('DOMContentLoaded', function() {
+            // ensure global badge was updated
+            if (typeof refreshUnreadBadge === 'function') refreshUnreadBadge();
+        });
+    </script>
+}

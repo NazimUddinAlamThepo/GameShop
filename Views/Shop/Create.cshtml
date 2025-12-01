@@ -1,0 +1,80 @@
+@model TechHub.Models.Shop
+
+@{
+    ViewData["Title"] = "Create Shop";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card bg-secondary text-light">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus me-2"></i>Create New Shop
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["PostedForm"] != null || TempData["ModelStateDump"] != null)
+                    {
+                        <div class="alert alert-info">
+                            <h5>Debug info</h5>
+                            <p><strong>PostedForm:</strong> @TempData["PostedForm"]</p>
+                            <p><strong>ModelStateDump:</strong> @TempData["ModelStateDump"]</p>
+                        </div>
+                    }
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Name" class="form-label">Shop Name</label>
+                                <input asp-for="Name" class="form-control" placeholder="Enter shop name" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ProprietorId" class="form-label">Shop Proprietor</label>
+                                <select asp-for="ProprietorId" class="form-select" asp-items="ViewBag.ProprietorId">
+                                    <option value="">Select a proprietor</option>
+                                </select>
+                                <span asp-validation-for="ProprietorId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Address" class="form-label">Address</label>
+                            <textarea asp-for="Address" class="form-control" rows="3" placeholder="Enter full address"></textarea>
+                            <span asp-validation-for="Address" class="text-danger"></span>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="Phone" class="form-label">Phone Number</label>
+                                <input asp-for="Phone" class="form-control" placeholder="Enter phone number" />
+                                <span asp-validation-for="Phone" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label">Email Address</label>
+                                <input asp-for="Email" class="form-control" type="email" placeholder="Enter email address" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to List
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Create Shop
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,767 @@
+@model IEnumerable<TechHub.Models.ShopStock>
+
+@{
+    ViewData["Title"] = "Low Stock Items";
+}
+
+<!-- Modern Dark Page Header -->
+<div class="lowstock-page-header">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="header-content">
+                    <div class="header-icon header-icon-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="header-text">
+                        <h1 class="page-title">Low Stock Alert - @ViewBag.ShopName</h1>
+                        <p class="page-subtitle">Critical items requiring immediate restocking attention</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 text-end">
+                <!-- Back to Stock button removed per request -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid lowstock-container">
+
+    @if (!Model.Any())
+    {
+        <div class="success-state-card">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3 class="success-title">All Stock Levels Optimal!</h3>
+            <p class="success-text">
+                Great news! No items are currently low in stock. All products are well-stocked and ready for customers.
+            </p>
+            <a asp-action="Index" class="btn btn-modern-primary">
+                <i class="fas fa-warehouse me-2"></i>View All Stock
+            </a>
+        </div>
+    }
+    else
+    {
+        <!-- Alert Banner -->
+        <div class="alert-banner-warning">
+            <div class="alert-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="alert-content">
+                <h4 class="alert-title">Stock Attention Required</h4>
+                <p class="alert-message">
+                    <strong>@Model.Count()</strong> items are running low and need immediate restocking.
+                </p>
+            </div>
+        </div>
+
+        <!-- Compact Stat Cards -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="compact-stat-card compact-critical">
+                    <div class="compact-accent"></div>
+                    <div class="compact-body">
+                        <div class="compact-left">
+                            <div class="compact-icon">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                        </div>
+                        <div class="compact-right">
+                            <div class="compact-value">@Model.Count(s => s.StockQuantity <= 0)</div>
+                            <div class="compact-title">Out of Stock</div>
+                            <div class="compact-sub">Items completely depleted</div>
+                        </div>
+                    </div>
+                    <!-- compact action removed -->
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="compact-stat-card compact-warning">
+                    <div class="compact-accent"></div>
+                    <div class="compact-body">
+                        <div class="compact-left">
+                            <div class="compact-icon">
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                        </div>
+                        <div class="compact-right">
+                            <div class="compact-value">@Model.Count(s => s.StockQuantity > 0 && s.StockQuantity <= s.MinimumStockLevel)</div>
+                            <div class="compact-title">Below Minimum</div>
+                            <div class="compact-sub">Items below threshold</div>
+                        </div>
+                    </div>
+                    <!-- compact action removed -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Table -->
+        <div class="lowstock-table-card">
+            <div class="table-card-header">
+                <h5 class="table-card-title">
+                    <i class="fas fa-list me-2"></i>Items Requiring Attention
+                </h5>
+                <div class="table-card-subtitle">Sorted by urgency (most critical first)</div>
+            </div>
+            <div class="table-card-body">
+                <div class="table-responsive">
+                    <table id="lowstock-table" class="modern-lowstock-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Current Stock</th>
+                                <th>Minimum Level</th>
+                                <th>Difference</th>
+                                <th>Price</th>
+                                <th>Priority</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderBy(s => s.StockQuantity - s.MinimumStockLevel))
+                            {
+                                var difference = item.StockQuantity - item.MinimumStockLevel;
+                                var priority = difference <= 0 ? "Critical" : "Low";
+                                var priorityClass = difference <= 0 ? "priority-badge-critical" : "priority-badge-warning";
+
+                                <tr class="lowstock-row">
+                                    <td>
+                                        <div class="product-info">
+                                            @if (item.Product != null && !string.IsNullOrEmpty(item.Product.ImageUrl))
+                                            {
+                                                <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="product-thumb">
+                                            }
+                                            else
+                                            {
+                                                <div class="product-thumb-placeholder">
+                                                    <i class="fas fa-image"></i>
+                                                </div>
+                                            }
+                                            <div class="product-details">
+                                                <div class="product-name">@(item.Product != null ? item.Product.Name : "(unknown)")</div>
+                                                <div class="product-category">@(item.Product != null ? item.Product.Category.ToString() : "(n/a)")</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="stock-current @(item.StockQuantity <= 0 ? "stock-zero" : "")">@item.StockQuantity</span>
+                                    </td>
+                                    <td>
+                                        <span class="stock-minimum">@item.MinimumStockLevel</span>
+                                    </td>
+                                    <td>
+                                        <span class="stock-difference @(difference <= 0 ? "difference-critical" : "difference-low")">
+                                            @difference
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="product-price">$@(item.Product != null ? item.Product.Price.ToString("N2") : "0.00")</span>
+                                    </td>
+                                    <td>
+                                        <span class="priority-badge @priorityClass">
+                                            <i class="fas fa-@(difference <= 0 ? "exclamation-circle" : "exclamation-triangle")"></i>
+                                            @priority
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action-update">
+                                            <i class="fas fa-edit me-1"></i>Update Stock
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+/* Container Background */
+.lowstock-container {
+    background: #0f172a;
+    min-height: 100vh;
+    padding: 2rem 0 4rem 0;
+}
+
+/* Modern Dark Page Header */
+.lowstock-page-header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: white;
+    padding: 3rem 0;
+    margin-bottom: 3rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    border-bottom: 4px solid transparent;
+    border-image: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%) 1;
+}
+
+.lowstock-page-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 20% 50%, rgba(245, 158, 11, 0.1) 0%, transparent 50%);
+    opacity: 0.5;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    position: relative;
+    z-index: 2;
+}
+
+.header-icon {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    box-shadow: 0 8px 30px rgba(59, 130, 246, 0.4);
+    border: 2px solid rgba(59, 130, 246, 0.3);
+}
+
+.header-icon-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+    box-shadow: 0 8px 30px rgba(245, 158, 11, 0.5);
+    border-color: rgba(245, 158, 11, 0.3);
+}
+
+.page-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin: 0;
+    color: #ffffff;
+    letter-spacing: -1px;
+}
+
+.page-subtitle {
+    font-size: 1.125rem;
+    margin: 0;
+    color: #cbd5e1;
+    font-weight: 400;
+}
+
+/* Modern Button Styles */
+.btn-modern-primary {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border: none;
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: 16px;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 25px rgba(59, 130, 246, 0.5);
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-modern-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 35px rgba(59, 130, 246, 0.7);
+    color: white;
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+}
+
+.btn-modern-secondary {
+    background: transparent;
+    border: 2px solid #475569;
+    color: #60a5fa;
+    padding: 0.75rem 1.5rem;
+    border-radius: 16px;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.btn-modern-secondary:hover {
+    background: #475569;
+    border-color: #3b82f6;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Success State Card */
+.success-state-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-radius: 24px;
+    padding: 5rem 3rem;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    max-width: 600px;
+    margin: 2rem auto;
+}
+
+.success-icon {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.2) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+    color: #34d399;
+    margin: 0 auto 2rem;
+    border: 2px solid rgba(16, 185, 129, 0.3);
+    box-shadow: 0 8px 30px rgba(16, 185, 129, 0.3);
+}
+
+.success-title {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 1rem;
+    letter-spacing: -0.5px;
+}
+
+.success-text {
+    color: #cbd5e1;
+    font-size: 1.125rem;
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+    font-weight: 400;
+}
+
+/* Alert Banner */
+.alert-banner-warning {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(239, 68, 68, 0.2) 100%);
+    border: 2px solid rgba(245, 158, 11, 0.4);
+    border-radius: 20px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    box-shadow: 0 8px 30px rgba(245, 158, 11, 0.2);
+}
+
+.alert-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: white;
+    flex-shrink: 0;
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+}
+
+.alert-content {
+    flex: 1;
+}
+
+.alert-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 0 0 0.5rem 0;
+}
+
+.alert-message {
+    color: #cbd5e1;
+    font-size: 1.05rem;
+    margin: 0;
+}
+
+/* Stat Cards */
+.stat-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-radius: 20px;
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+.stat-card-critical {
+    border-color: rgba(239, 68, 68, 0.4);
+}
+
+.stat-card-critical .stat-icon {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    box-shadow: 0 6px 25px rgba(239, 68, 68, 0.5);
+}
+
+.stat-card-warning {
+    border-color: rgba(245, 158, 11, 0.4);
+}
+
+.stat-card-warning .stat-icon {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    box-shadow: 0 6px 25px rgba(245, 158, 11, 0.5);
+}
+
+.stat-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.25rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-value {
+    font-size: 3rem;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    margin-bottom: 0.25rem;
+}
+
+.stat-description {
+    font-size: 0.9rem;
+    color: #94a3b8;
+}
+
+/* Compact Stat Cards */
+.compact-stat-card {
+    position: relative;
+    background: linear-gradient(135deg, #0b1220 0%, #101827 100%);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 0.35rem 0 0.35rem 0;
+    box-shadow: 0 6px 18px rgba(2,6,23,0.55);
+    border: 1px solid rgba(59,130,246,0.08);
+}
+
+.compact-accent { height: 4px; width: 100%; }
+.compact-critical .compact-accent { background: linear-gradient(90deg,#ef4444,#dc2626); }
+.compact-warning .compact-accent { background: linear-gradient(90deg,#f59e0b,#d97706); }
+
+
+.compact-body {
+    display:flex; align-items:center; gap:0.75rem; padding:0.6rem 0.85rem;
+}
+.compact-left { flex: 0 0 48px; display:flex; align-items:center; justify-content:center; }
+.compact-icon { width:40px; height:40px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:white; font-size:1.05rem; }
+.compact-critical .compact-icon { background: rgba(239,68,68,0.95); box-shadow:0 5px 12px rgba(239,68,68,0.22);} 
+.compact-warning .compact-icon { background: rgba(245,158,11,0.95); box-shadow:0 5px 12px rgba(245,158,11,0.20);} 
+
+.compact-right { flex:1; min-width:0; }
+.compact-value { font-size:1.25rem; font-weight:900; color:#ffffff; }
+.compact-title { font-size:0.9rem; font-weight:800; color:#cbd5e1; margin-top:2px; }
+.compact-sub { font-size:0.8rem; color:#94a3b8; margin-top:2px; }
+
+.compact-action { display:none; }
+
+@@media (max-width:768px) {
+    .compact-body { gap:0.6rem; padding:0.6rem 0.6rem; }
+    .compact-left { flex-basis:48px; }
+    .compact-value { font-size:1.4rem; }
+}
+
+/* Low Stock Table Card */
+.lowstock-table-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-radius: 24px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    overflow: hidden;
+}
+
+.lowstock-table-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+}
+
+.table-card-header {
+    padding: 2rem 2.5rem;
+    border-bottom: 2px solid rgba(59, 130, 246, 0.2);
+    position: relative;
+}
+
+.table-card-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 0 0 0.5rem 0;
+}
+
+.table-card-subtitle {
+    color: #94a3b8;
+    font-size: 0.95rem;
+}
+
+.table-card-body {
+    padding: 0;
+}
+
+/* Modern Low Stock Table */
+.modern-lowstock-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.modern-lowstock-table thead {
+    background: rgba(15, 23, 42, 0.6);
+}
+
+.modern-lowstock-table thead th {
+    padding: 1.25rem 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid rgba(59, 130, 246, 0.2);
+    text-align: left;
+}
+
+.modern-lowstock-table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.modern-lowstock-table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.05);
+}
+
+.modern-lowstock-table tbody td {
+    padding: 1.5rem 1.5rem;
+    border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+    color: #cbd5e1;
+}
+
+/* Product Info in Table */
+.product-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.product-thumb {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.product-thumb-placeholder {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: rgba(71, 85, 105, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #475569;
+    font-size: 1.25rem;
+}
+
+.product-details {
+    flex: 1;
+}
+
+.product-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 0.25rem;
+}
+
+.product-category {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+/* Stock Values */
+.stock-current {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: white;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+}
+
+.stock-current.stock-zero {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.5);
+}
+
+.stock-minimum {
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.stock-difference {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.375rem 0.875rem;
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+.difference-critical {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.difference-low {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.product-price {
+    color: #34d399;
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+/* Priority Badges */
+.priority-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.priority-badge-critical {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+.priority-badge-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+}
+
+/* Action Buttons */
+.btn-action-update {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.btn-action-update:hover {
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+    color: white;
+}
+
+/* Responsive Design */
+@@media (max-width: 768px) {
+    .lowstock-page-header {
+        padding: 2rem 0;
+    }
+    
+    .page-title {
+        font-size: 1.75rem;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .stat-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 1.75rem;
+    }
+    
+    .stat-value {
+        font-size: 2.5rem;
+    }
+    
+    .alert-banner-warning {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .table-card-header {
+        padding: 1.5rem;
+    }
+    
+    .modern-lowstock-table thead th,
+    .modern-lowstock-table tbody td {
+        padding: 1rem 0.75rem;
+        font-size: 0.85rem;
+    }
+    
+    .product-thumb,
+    .product-thumb-placeholder {
+        width: 40px;
+        height: 40px;
+    }
+}
+</style>

@@ -1,0 +1,227 @@
+@model TechHub.Models.Shop
+
+@{
+    ViewData["Title"] = "Shop Details";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="text-primary">
+                <i class="fas fa-store me-2"></i>@Model.Name
+            </h2>
+            <p class="text-muted">Shop details and statistics</p>
+        </div>
+        <div class="col-auto">
+            <div class="btn-group">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                    <i class="fas fa-edit me-1"></i>Edit Shop
+                </a>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Shop Information -->
+        <div class="col-lg-8">
+            <div class="card bg-secondary text-light mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Shop Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Shop Name:</dt>
+                        <dd class="col-sm-9">@Model.Name</dd>
+
+                        <dt class="col-sm-3">Address:</dt>
+                        <dd class="col-sm-9">@Model.Address</dd>
+
+                        @if (!string.IsNullOrEmpty(Model.Phone))
+                        {
+                            <dt class="col-sm-3">Phone:</dt>
+                            <dd class="col-sm-9">@Model.Phone</dd>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.Email))
+                        {
+                            <dt class="col-sm-3">Email:</dt>
+                            <dd class="col-sm-9">@Model.Email</dd>
+                        }
+
+                        <dt class="col-sm-3">Proprietor:</dt>
+                        <dd class="col-sm-9">@(Model.Proprietor?.FullName ?? "(unassigned)")</dd>
+
+                        <dt class="col-sm-3">Created Date:</dt>
+                        <dd class="col-sm-9">@Model.CreatedDate.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-3">Status:</dt>
+                        <dd class="col-sm-9">
+                            <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger")">
+                                @(Model.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shop Statistics -->
+        <div class="col-lg-4">
+            <div class="card bg-secondary text-light mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Shop Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="border-end">
+                                <h4 class="text-primary">@ViewBag.TotalProducts</h4>
+                                <small>Products in Stock</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-warning">@ViewBag.LowStockProducts</h4>
+                            <small>Low Stock Items</small>
+                        </div>
+                        <div class="col-6">
+                            <div class="border-end">
+                                <h4 class="text-success">@ViewBag.TotalSales</h4>
+                                <small>Total Sales</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-info">@string.Format("${0:N2}", (decimal?)(ViewBag.TotalRevenue ?? 0.0m))</h4>
+                            <small>Total Revenue</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card bg-secondary text-light">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        @if (ViewBag.IsOwner == true)
+                        {
+                            <a asp-controller="Shop" asp-action="SalesReport" asp-route-id="@Model.Id" class="btn btn-outline-info">
+                                <i class="fas fa-chart-line me-1"></i>Sales Reports
+                            </a>
+                            <a asp-controller="Shop" asp-action="CustomerInfo" asp-route-id="@Model.Id" class="btn btn-outline-primary">
+                                <i class="fas fa-users me-1"></i>Customer Info
+                            </a>
+                        }
+                        else if (ViewBag.IsProprietor == true)
+                        {
+                            <a asp-controller="ShopStock" asp-action="Index" asp-route-shopId="@Model.Id" class="btn btn-outline-primary">
+                                <i class="fas fa-boxes me-1"></i>Manage Stock
+                            </a>
+                            <a asp-controller="PointOfSale" asp-action="Index" asp-route-shopId="@Model.Id" class="btn btn-outline-success">
+                                <i class="fas fa-cash-register me-1"></i>Point of Sale
+                            </a>
+                            <a asp-controller="Shop" asp-action="SalesReport" asp-route-id="@Model.Id" class="btn btn-outline-info">
+                                <i class="fas fa-chart-line me-1"></i>Sales Reports
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Shop" asp-action="SalesReport" asp-route-id="@Model.Id" class="btn btn-outline-info">
+                                <i class="fas fa-chart-line me-1"></i>Sales Reports
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Overview -->
+    @if (Model.ShopStocks.Any())
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card bg-secondary text-light">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-boxes me-2"></i>Current Stock Overview
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-dark table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Category</th>
+                                        <th>Stock Quantity</th>
+                                        <th>Min Level</th>
+                                        <th>Price</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var stock in Model.ShopStocks.Where(s => s.IsActive).Take(10))
+                                    {
+                                        <tr>
+                                            <td>@(stock.Product != null ? stock.Product.Name : "(unknown)")</td>
+                                            <td>@(stock.Product != null ? stock.Product.Category.ToString() : "(n/a)")</td>
+                                            <td>
+                                                <span class="@(stock.IsLowStock ? "text-warning" : "")">
+                                                    @stock.StockQuantity
+                                                    @if (stock.IsLowStock)
+                                                    {
+                                                        <i class="fas fa-exclamation-triangle ms-1"></i>
+                                                    }
+                                                </span>
+                                            </td>
+                                            <td>@stock.MinimumStockLevel</td>
+                                            <td>$@(stock.Product != null ? stock.Product.Price.ToString("N2") : "0.00")</td>
+                                            <td>
+                                                    @if (stock.IsLowStock)
+                                                    {
+                                                        <span class="badge badge-lowstock">Low Stock</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-success">In Stock</span>
+                                                    }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        @if (Model.ShopStocks.Count(s => s.IsActive) > 10)
+                        {
+                            <p class="text-muted text-center mt-3">
+                                Showing first 10 items. <a href="#">View all stock items</a>
+                            </p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    This shop doesn't have any stock items yet. The proprietor can add items from the owner's inventory.
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,136 @@
+@model TechHub.ViewModels.MessageDetailsViewModel
+@{
+    ViewData["Title"] = "Message Details";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-envelope me-2"></i>@Model.Message.Subject
+                        </h4>
+                        @switch (Model.Message.MessageType)
+                        {
+                            case MessageType.AllUsers:
+                                <span class="badge bg-light text-primary">All Users</span>
+                                break;
+                            case MessageType.TierBased:
+                                <span class="badge bg-light text-primary">@Model.Message.TargetTier Tier</span>
+                                break;
+                            case MessageType.GmailUsers:
+                                <span class="badge bg-light text-primary">Gmail Users</span>
+                                break;
+                            case MessageType.Personal:
+                                <span class="badge bg-light text-primary">Personal Message</span>
+                                break;
+                        }
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>From:</strong> @Model.Message.Sender.FullName (@Model.Message.Sender.Email)
+                            </div>
+                            <div class="col-md-6 text-md-end">
+                                <strong>Sent:</strong> @Model.Message.SentDate.ToString("MMMM dd, yyyy 'at' HH:mm")
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="message-content">
+                        @Html.Raw(Model.Message.Content)
+                    </div>
+                    
+                    @if (!Model.IsReadByCurrentUser)
+                    {
+                        <div class="mt-4">
+                            <button id="markReadBtn" class="btn btn-primary">
+                                <i class="fas fa-check me-1"></i>Mark as Read
+                            </button>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer">
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Messages
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .message-content {
+        line-height: 1.6;
+        font-size: 1rem;
+    }
+    
+    .message-content h1, .message-content h2, .message-content h3,
+    .message-content h4, .message-content h5, .message-content h6 {
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .message-content p {
+        margin-bottom: 1rem;
+    }
+    
+    .message-content ul, .message-content ol {
+        margin-bottom: 1rem;
+        padding-left: 2rem;
+    }
+    
+    .message-content blockquote {
+        border-left: 4px solid #007bff;
+        padding-left: 1rem;
+        margin: 1rem 0;
+        font-style: italic;
+        background-color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 0.25rem;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const btn = document.getElementById('markReadBtn');
+            if (!btn) return;
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                fetch('/Messages/MarkAsReadAjax/' + @Model.Message.Id, {
+                    method: 'POST',
+                    headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || '' }
+                })
+                .then(r => r.json())
+                .then(res => {
+                    if (res.success) {
+                        // hide the button and update navbar
+                        btn.classList.add('d-none');
+                        updateUnreadBadge();
+                    }
+                });
+            });
+
+            function updateUnreadBadge() {
+                fetch('/Messages/UnreadCount')
+                    .then(response => response.json())
+                    .then(count => {
+                        const badge = document.getElementById('messageCount');
+                        if (!badge) return;
+                        if (count > 0) {
+                            badge.textContent = count;
+                            badge.style.display = 'inline';
+                        } else {
+                            badge.style.display = 'none';
+                        }
+                    });
+            }
+        });
+    </script>
+}

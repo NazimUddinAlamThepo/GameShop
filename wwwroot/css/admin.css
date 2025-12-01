@@ -1,0 +1,586 @@
+/* ========================================
+   MODERN ADMIN/OWNER DASHBOARD DESIGN
+   ======================================== */
+
+/* Dashboard Header */
+.dashboard-header {
+    background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(45, 212, 191, 0.15);
+    margin-bottom: 30px;
+}
+
+.dashboard-header h2 {
+    color: #a7f3d0;
+    font-weight: 800;
+    margin: 0;
+}
+
+.dashboard-header p {
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0;
+}
+
+/* Section Headers */
+.section-header {
+    border-left: 4px solid #2dd4bf;
+    padding-left: 15px;
+    margin-bottom: 20px;
+}
+
+.section-header h4 {
+    color: #a7f3d0;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* Stat Cards - Redesigned */
+.stat-card {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(45, 212, 191, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #2dd4bf 0%, #14b8a6 100%);
+}
+
+.stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 40px rgba(45, 212, 191, 0.2);
+    border-color: rgba(45, 212, 191, 0.3);
+}
+
+.stat-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.stat-icon {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(45, 212, 191, 0.4);
+}
+
+.stat-icon i {
+    font-size: 2rem;
+    color: white;
+}
+
+.stat-info {
+    flex: 1;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #a7f3d0;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.stat-label {
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 500;
+}
+
+.stat-footer {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(45, 212, 191, 0.1);
+}
+
+.stat-footer small {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* Color Variants for Stat Cards */
+.stat-card.stat-revenue::before {
+    background: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%);
+}
+
+.stat-card.stat-revenue .stat-icon {
+    background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+    box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+}
+
+.stat-card.stat-profit::before {
+    background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+}
+
+.stat-card.stat-profit .stat-icon {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+}
+
+.stat-card.stat-orders::before {
+    background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.stat-card.stat-orders .stat-icon {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+}
+
+.stat-card.stat-users::before {
+    background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%);
+}
+
+.stat-card.stat-users .stat-icon {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+    box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+}
+
+/* Modern Card Design */
+.modern-card {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 16px;
+    border: 1px solid rgba(45, 212, 191, 0.15);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+.modern-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 32px rgba(45, 212, 191, 0.2);
+    border-color: rgba(45, 212, 191, 0.3);
+}
+
+.modern-card .card-header {
+    background: linear-gradient(135deg, #0f2027 0%, #203a43 100%);
+    border-bottom: 1px solid rgba(45, 212, 191, 0.15);
+    border-radius: 16px 16px 0 0;
+    padding: 20px 25px;
+}
+
+.modern-card .card-header h5 {
+    color: #a7f3d0;
+    font-weight: 700;
+    margin: 0;
+}
+
+.modern-card .card-body {
+    padding: 25px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.modern-card .card-footer {
+    background: rgba(45, 212, 191, 0.05);
+    border-top: 1px solid rgba(45, 212, 191, 0.15);
+    border-radius: 0 0 16px 16px;
+    padding: 15px 25px;
+}
+
+/* Shop Management Cards */
+.shop-card {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 16px;
+    border: 1px solid rgba(45, 212, 191, 0.15);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.shop-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 32px rgba(45, 212, 191, 0.3);
+    border-color: rgba(45, 212, 191, 0.4);
+}
+
+.shop-card-image {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(45, 212, 191, 0.1) 0%, rgba(20, 184, 166, 0.05) 100%);
+}
+
+.shop-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.shop-card:hover .shop-card-image img {
+    transform: scale(1.05);
+}
+
+.shop-card-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+}
+
+.shop-card-badge.badge-success {
+    background: rgba(16, 185, 129, 0.9);
+    color: white;
+}
+
+.shop-card-badge.badge-warning {
+    background: rgba(245, 158, 11, 0.9);
+    color: white;
+}
+
+.shop-card-badge.badge-danger {
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+}
+
+.shop-card-body {
+    padding: 1.2rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.shop-card-title {
+    color: #a7f3d0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.shop-card-category {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.85rem;
+    margin-bottom: 0.8rem;
+}
+
+.shop-card-footer {
+    padding: 0.9rem 1.2rem;
+    background: rgba(45, 212, 191, 0.05);
+    border-top: 1px solid rgba(45, 212, 191, 0.15);
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin-top: auto;
+}
+
+.shop-card .card-header {
+    background: linear-gradient(135deg, #0f2027 0%, #203a43 100%);
+    border-bottom: 2px solid rgba(45, 212, 191, 0.2);
+    padding: 20px 25px;
+}
+
+.shop-card .card-header h5 {
+    color: #a7f3d0;
+    font-weight: 700;
+    margin: 0;
+}
+
+.shop-card .badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.shop-card .card-body {
+    padding: 25px;
+}
+
+.shop-card .card-body p {
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 12px;
+}
+
+.shop-card .card-body i {
+    color: #2dd4bf;
+    width: 20px;
+}
+
+.shop-card .card-footer {
+    background: rgba(45, 212, 191, 0.05);
+    border-top: 1px solid rgba(45, 212, 191, 0.15);
+    padding: 0;
+}
+
+.shop-card .btn-group {
+    width: 100%;
+}
+
+.shop-card .btn-group .btn {
+    flex: 1;
+    border: none;
+    border-radius: 0;
+    padding: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.shop-card .btn-group .btn:first-child {
+    border-radius: 0 0 0 16px;
+}
+
+.shop-card .btn-group .btn:last-child {
+    border-radius: 0 0 16px 0;
+}
+
+.shop-card .btn-outline-info {
+    color: #2dd4bf;
+    border-right: 1px solid rgba(45, 212, 191, 0.15);
+}
+
+.shop-card .btn-outline-info:hover {
+    background: rgba(45, 212, 191, 0.15);
+    color: #a7f3d0;
+}
+
+.shop-card .btn-outline-warning {
+    color: #f59e0b;
+    border-right: 1px solid rgba(245, 158, 11, 0.15);
+}
+
+.shop-card .btn-outline-warning:hover {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+}
+
+.shop-card .btn-outline-danger {
+    color: #ef4444;
+}
+
+.shop-card .btn-outline-danger:hover {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+/* Stock Management Table */
+.stock-table {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(45, 212, 191, 0.15);
+}
+
+.stock-table .table {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.stock-table .table thead th {
+    background: linear-gradient(135deg, #0f2027 0%, #203a43 100%);
+    color: #a7f3d0;
+    font-weight: 700;
+    border-bottom: 2px solid rgba(45, 212, 191, 0.2);
+    padding: 18px 15px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.stock-table .table tbody tr {
+    border-bottom: 1px solid rgba(45, 212, 191, 0.1);
+    transition: all 0.3s ease;
+}
+
+.stock-table .table tbody tr:hover {
+    background: rgba(45, 212, 191, 0.08);
+    transform: scale(1.01);
+}
+
+.stock-table .table tbody td {
+    padding: 15px;
+    vertical-align: middle;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Financial Overview Cards */
+.financial-card {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 16px;
+    border: 1px solid rgba(45, 212, 191, 0.15);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.financial-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 32px rgba(45, 212, 191, 0.2);
+}
+
+.financial-card.bg-primary {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+    border: none;
+}
+
+.financial-card.bg-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    border: none;
+}
+
+.financial-card.bg-info {
+    background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%) !important;
+    border: none;
+}
+
+.financial-card.bg-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    border: none;
+}
+
+.financial-card .card-body {
+    padding: 25px;
+}
+
+.financial-card h3 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.financial-card p {
+    font-size: 0.95rem;
+    margin: 0;
+    opacity: 0.9;
+}
+
+/* Action Buttons */
+.btn-modern {
+    padding: 12px 28px;
+    border-radius: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.9rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.btn-modern:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.btn-modern.btn-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.btn-modern.btn-primary {
+    background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+}
+
+.btn-modern.btn-outline-light {
+    background: transparent;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.btn-modern.btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: white;
+}
+
+/* Product Image in Table */
+.product-img-table {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Badges */
+.badge-modern {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-modern.bg-primary {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+}
+
+.badge-modern.bg-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+}
+
+.badge-modern.bg-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+}
+
+.badge-modern.bg-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    color: #1a1a2e !important;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 60px 30px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 16px;
+    border: 2px dashed rgba(45, 212, 191, 0.3);
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: rgba(45, 212, 191, 0.5);
+    margin-bottom: 20px;
+}
+
+.empty-state h4 {
+    color: #a7f3d0;
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .stat-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .stat-value {
+        font-size: 1.75rem;
+    }
+    
+    .dashboard-header {
+        padding: 20px;
+    }
+}

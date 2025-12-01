@@ -1,0 +1,209 @@
+﻿@model IEnumerable<TechHub.ViewModels.ProductViewModel>
+@using Microsoft.AspNetCore.Identity
+@using TechHub.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Home";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<div class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <i class="fas fa-gamepad"></i>
+                Welcome to Easy Games
+            </h1>
+            <p class="hero-subtitle">
+                Your premier destination for books, games, and toys - Where imagination meets reality
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a asp-controller="Products" asp-action="Index" class="btn btn-primary btn-lg">
+                    <i class="fas fa-shopping-bag me-2"></i>Shop Now
+                </a>
+                @if (!SignInManager.IsSignedIn(User))
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-user-plus me-2"></i>Join Us Today
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Categories Showcase with Stats -->
+<div class="container categories-showcase">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="categories-hero">
+                <h2 class="categories-title">
+                    <i class="fas fa-fire me-2"></i>Shop by Category
+                </h2>
+                <p class="categories-subtitle">Explore our curated collections across all departments</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <a asp-controller="Products" asp-action="Index" asp-route-category="Books" class="category-card books-card">
+                <div class="category-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <div class="category-content">
+                    <h3 class="category-name">Books</h3>
+                    <p class="category-description">Literary adventures await</p>
+                </div>
+                <div class="category-arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a asp-controller="Products" asp-action="Index" asp-route-category="Games" class="category-card games-card">
+                <div class="category-icon">
+                    <i class="fas fa-puzzle-piece"></i>
+                </div>
+                <div class="category-content">
+                    <h3 class="category-name">Games</h3>
+                    <p class="category-description">Strategic fun for everyone</p>
+                </div>
+                <div class="category-arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a asp-controller="Products" asp-action="Index" asp-route-category="Toys" class="category-card toys-card">
+                <div class="category-icon">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <div class="category-content">
+                    <h3 class="category-name">Toys</h3>
+                    <p class="category-description">Inspire young innovators</p>
+                </div>
+                <div class="category-arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+@if (Model.Any())
+{
+    <div class="container featured-section">
+        <h2 class="section-title">
+            <i class="fas fa-fire me-2"></i>Top Popular Products
+        </h2>
+        <p class="section-subtitle">Most loved by our customers - bestsellers you can't miss!</p>
+        <div class="product-grid">
+            @foreach (var product in Model)
+            {
+                <div class="card product-card">
+                    <div class="product-image">
+                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl" alt="@product.Name" />
+                        }
+                        else
+                        {
+                            @switch (product.Category)
+                            {
+                                case TechHub.Models.ProductCategory.Books:
+                                    <i class="fas fa-book"></i>
+                                    break;
+                                case TechHub.Models.ProductCategory.Games:
+                                    <i class="fas fa-dice"></i>
+                                    break;
+                                case TechHub.Models.ProductCategory.Toys:
+                                    <i class="fas fa-gamepad"></i>
+                                    break;
+                                default:
+                                    <i class="fas fa-cube"></i>
+                                    break;
+                            }
+                        }
+                        <div class="stock-badge @(product.StockQuantity < 5 ? "stock-low" : "stock-ok")">
+                            @if (product.StockQuantity == 0)
+                            {
+                                <span>Out of Stock</span>
+                            }
+                            else if (product.StockQuantity < 5)
+                            {
+                                <span>@product.StockQuantity left</span>
+                            }
+                            else
+                            {
+                                <span>In Stock</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-category">@product.Category</div>
+                        <h5 class="product-title">@product.Name</h5>
+                        <p class="card-text">@(product.Description.Length > 80 ? product.Description.Substring(0, 80) + "..." : product.Description)</p>
+                        <div class="product-price">$@product.Price.ToString("N2")</div>
+                        <div class="d-flex gap-2">
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" class="btn btn-outline-primary flex-grow-1">
+                                <i class="fas fa-eye me-1"></i>View
+                            </a>
+                            @if (SignInManager.IsSignedIn(User))
+                            {
+                                var user = await UserManager.GetUserAsync(User);
+                                if (user?.IsOwner == true)
+                                {
+                                    <a asp-controller="Owner" asp-action="EditProduct" asp-route-id="@product.Id" class="btn btn-warning">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-outline-danger js-wishlist-btn" data-product-id="@product.Id" title="Add to Wishlist">
+                                        <i class="far fa-heart"></i>
+                                    </button>
+                                    if (product.StockQuantity > 0)
+                                    {
+                                        <form asp-controller="Products" asp-action="AddToCart" method="post" class="d-inline">
+                                            <input type="hidden" name="productId" value="@product.Id" />
+                                            <input type="hidden" name="quantity" value="1" />
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-cart-plus"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                @if (product.StockQuantity > 0)
+                                {
+                                    <a asp-controller="Account" asp-action="Login" class="btn btn-primary">
+                                        <i class="fas fa-cart-plus"></i>
+                                    </a>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <!-- 'View All Products' button removed as requested -->
+    </div>
+}
+else
+{
+    <div class="container">
+        <div class="empty-state">
+            <i class="fas fa-box-open"></i>
+            <h4>No Products Available</h4>
+            <p>Products will appear here once they are added to the inventory.</p>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <!-- Wishlist functionality now handled by centralized site.js -->
+}

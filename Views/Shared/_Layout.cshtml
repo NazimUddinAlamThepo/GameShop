@@ -1,0 +1,571 @@
+﻿@* 
+    Main Layout Template - Shared across all pages
+    
+    Provides consistent structure with:
+    - Navigation bar with branding and user authentication
+    - Dark theme styling with Easy Games branding
+    - Responsive design for mobile and desktop
+    - User role-based navigation (customer vs owner)
+*@
+
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using TechHub.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject ApplicationDbContext DbContext
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Easy Games</title>
+    @* Bootstrap 5 for responsive design and components *@
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    @* Font Awesome for icons throughout the application *@
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    @* Custom dark theme styles *@
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @* Dashboard styles *@
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    @* Sidebar styles for authenticated users *@
+    <link rel="stylesheet" href="~/css/sidebar.css" asp-append-version="true" />
+    @* Admin/Owner page styles *@
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    @* Global sizing and spacing fixes *@
+    <link rel="stylesheet" href="~/css/global-fixes.css" asp-append-version="true" />
+    @* Page-specific styles *@
+    @RenderSection("Styles", required: false)
+</head>
+<body class="bg-dark text-light">
+    @* Provide antiforgery token for AJAX requests *@
+    <form id="__antiForgeryForm" asp-controller="Home" asp-action="Index" method="post" style="display:none;">
+        @Html.AntiForgeryToken()
+    </form>
+    @* Site header with navigation *@
+    <header>
+        @if (!SignInManager.IsSignedIn(User))
+        {
+            @* Modern redesigned navigation bar - Guest Users Only *@
+            <nav class="navbar navbar-expand-lg navbar-dark modern-navbar">
+            <div class="container-fluid px-4">
+                @* Easy Games brand logo with modern styling *@
+                <a class="navbar-brand brand-modern" asp-controller="Home" asp-action="Index">
+                    <div class="brand-icon">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    <div class="brand-text">
+                        <span class="brand-name">Easy Games</span>
+                        <span class="brand-tagline">Play & Learn</span>
+                    </div>
+                </a>
+                @* Mobile menu toggle button *@
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    @* Main navigation links *@
+                    <ul class="navbar-nav mx-auto nav-pills-modern">
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-modern" asp-controller="Home" asp-action="Index">
+                                <i class="fas fa-home"></i>
+                                <span>Home</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-modern" asp-controller="Products" asp-action="Index">
+                                <i class="fas fa-shopping-bag"></i>
+                                <span>Products</span>
+                            </a>
+                        </li>
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            var user = await UserManager.GetUserAsync(User);
+                            if (user?.IsOwner == true)
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-cog me-1"></i>Admin
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-dark">
+                                        <li><a class="dropdown-item" asp-controller="Owner" asp-action="Index"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item" asp-controller="Shop" asp-action="Index"><i class="fas fa-store me-1"></i>Shop Management</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item" asp-controller="Owner" asp-action="Stock"><i class="fas fa-boxes me-1"></i>Stock Management</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Owner" asp-action="OrderManagement"><i class="fas fa-shopping-cart me-1"></i>Order Management</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Owner" asp-action="Users"><i class="fas fa-users me-1"></i>User Management</a></li>
+                                    </ul>
+                                </li>
+                            }
+                        }
+                    </ul>
+                    <ul class="navbar-nav ms-auto">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            var user = await UserManager.GetUserAsync(User);
+                            // For any non-owner user, show Cart and Wishlist. Proprietors also get a My Shop dropdown.
+                            if (user?.IsOwner != true)
+                            {
+                                // Check if user is a shop proprietor
+                                var isProprietor = user != null && await DbContext.Shops.AnyAsync(s => s.ProprietorId == user.Id && s.IsActive);
+
+                                if (isProprietor)
+                                {
+                                    <li class="nav-item dropdown">
+                                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                            <i class="fas fa-store me-1"></i>My Shop
+                                        </a>
+                                        <ul class="dropdown-menu dropdown-menu-dark">
+                                            <li><a class="dropdown-item" asp-controller="ShopStock" asp-action="Index"><i class="fas fa-boxes me-1"></i>Manage Stock</a></li>
+                                            <li><a class="dropdown-item" asp-controller="PointOfSale" asp-action="Index"><i class="fas fa-cash-register me-1"></i>Point of Sale</a></li>
+                                        </ul>
+                                    </li>
+                                }
+
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Products" asp-action="Cart">
+                                        <i class="fas fa-shopping-cart me-1"></i>Cart
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Wishlist" asp-action="Index">
+                                        <i class="fas fa-heart me-1"></i>Wishlist
+                                        <span id="wishlistCount" class="badge bg-danger ms-1" style="display:none;"></span>
+                                    </a>
+                                </li>
+                            }
+
+                            @* Messages nav item - show to non-owner users only *@
+                            @if (user?.IsOwner != true)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Messages" asp-action="Index">
+                                        <i class="fas fa-envelope me-1"></i>Messages
+                                        <span id="messageCount" class="badge bg-danger ms-1" style="display: none;"></span>
+                                    </a>
+                                </li>
+                            }
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-user me-1"></i>@user?.FullName
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                                    @if (user?.IsOwner != true)
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Account" asp-action="Dashboard">
+                                            <i class="fas fa-tachometer-alt me-1"></i>My Account
+                                        </a></li>
+                                        <li><a class="dropdown-item" asp-controller="Account" asp-action="Orders">
+                                            <i class="fas fa-receipt me-1"></i>My Orders
+                                        </a></li>
+                                        <li><a class="dropdown-item" asp-controller="Account" asp-action="PurchaseHistory">
+                                            <i class="fas fa-history me-1"></i>Purchase History
+                                        </a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                    }
+                                    <li>
+                                        <form class="dropdown-item p-0" asp-controller="Account" asp-action="Logout" method="post">
+                                            <button type="submit" class="btn btn-link dropdown-item text-decoration-none">
+                                                <i class="fas fa-sign-out-alt me-1"></i>Logout
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link btn-like" asp-controller="Account" asp-action="Login">
+                                    <i class="fas fa-sign-in-alt me-1"></i>Login
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link btn-like" asp-controller="Account" asp-action="Register">
+                                    <i class="fas fa-user-plus me-1"></i>Register
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        }
+    </header>
+
+    @if (SignInManager.IsSignedIn(User))
+    {
+        var user = await UserManager.GetUserAsync(User);
+        var isProprietor = user != null && await DbContext.Shops.AnyAsync(s => s.ProprietorId == user.Id && s.IsActive);
+        
+        @* Sidebar for Authenticated Users *@
+        <div class="sidebar-wrapper" id="sidebarWrapper">
+            <div class="sidebar">
+                @* Sidebar Brand with integrated toggle button *@
+                <div class="sidebar-brand">
+                    <div class="sidebar-brand-content">
+                        <a asp-controller="Home" asp-action="Index" class="sidebar-brand-icon" title="Home">
+                            <i class="fas fa-gamepad"></i>
+                        </a>
+                        <div class="sidebar-brand-text">
+                            <span class="sidebar-brand-name">Easy Games</span>
+                            <span class="sidebar-brand-tagline">Play & Learn</span>
+                        </div>
+                    </div>
+                    @* Sidebar Toggle Button - Integrated in brand row *@
+                    <div class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar">
+                        <i class="fas fa-chevron-left"></i>
+                    </div>
+                </div>
+
+                @* User Profile Section *@
+                <div class="sidebar-user">
+                    <a asp-controller="Account" asp-action="Dashboard" class="sidebar-user-avatar" title="My Profile">
+                        <i class="fas fa-user"></i>
+                    </a>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name">@user?.FullName</div>
+                        <div class="sidebar-user-role">@(user?.IsOwner == true ? "Admin" : isProprietor ? "Shop Owner" : "Customer")</div>
+                    </div>
+                </div>
+
+                @* Navigation Menu *@
+                <nav class="sidebar-nav">
+                    @* Main Navigation *@
+                    <div class="sidebar-nav-section">
+                        <div class="sidebar-nav-title">Main Menu</div>
+                        <div class="sidebar-nav-item">
+                            <a class="sidebar-nav-link" asp-controller="Home" asp-action="Index">
+                                <i class="sidebar-nav-icon fas fa-home"></i>
+                                <span class="sidebar-nav-text">Home</span>
+                            </a>
+                        </div>
+                        <div class="sidebar-nav-item">
+                            <a class="sidebar-nav-link" asp-controller="Products" asp-action="Index">
+                                <i class="sidebar-nav-icon fas fa-shopping-bag"></i>
+                                <span class="sidebar-nav-text">Products</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    @if (user?.IsOwner == true)
+                    {
+                        @* Admin Section *@
+                        <div class="sidebar-nav-section">
+                            <div class="sidebar-nav-title">Administration</div>
+                            <div class="sidebar-nav-item">
+                                <a class="sidebar-nav-link" asp-controller="Owner" asp-action="Index">
+                                    <i class="sidebar-nav-icon fas fa-tachometer-alt"></i>
+                                    <span class="sidebar-nav-text">Dashboard</span>
+                                </a>
+                            </div>
+                            <div class="sidebar-nav-item">
+                                <a class="sidebar-nav-link" asp-controller="Shop" asp-action="Index">
+                                    <i class="sidebar-nav-icon fas fa-store"></i>
+                                    <span class="sidebar-nav-text">Shop Management</span>
+                                </a>
+                            </div>
+                            <div class="sidebar-nav-item">
+                                <a class="sidebar-nav-link" asp-controller="Owner" asp-action="Stock">
+                                    <i class="sidebar-nav-icon fas fa-boxes"></i>
+                                    <span class="sidebar-nav-text">Stock Management</span>
+                                </a>
+                            </div>
+                            <div class="sidebar-nav-item">
+                                <a class="sidebar-nav-link" asp-controller="Owner" asp-action="OrderManagement">
+                                    <i class="sidebar-nav-icon fas fa-shopping-cart"></i>
+                                    <span class="sidebar-nav-text">Order Management</span>
+                                </a>
+                            </div>
+                            <div class="sidebar-nav-item">
+                                <a class="sidebar-nav-link" asp-controller="Owner" asp-action="Users">
+                                    <i class="sidebar-nav-icon fas fa-users"></i>
+                                    <span class="sidebar-nav-text">User Management</span>
+                                </a>
+                            </div>
+                            <div class="sidebar-nav-item">
+                                <a class="sidebar-nav-link" asp-controller="Owner" asp-action="UserAnalytics">
+                                    <i class="sidebar-nav-icon fas fa-chart-line"></i>
+                                    <span class="sidebar-nav-text">User Analytics</span>
+                                </a>
+                            </div>
+                            <div class="sidebar-nav-item">
+                                <a class="sidebar-nav-link" asp-controller="Owner" asp-action="TierSummary">
+                                    <i class="sidebar-nav-icon fas fa-trophy"></i>
+                                    <span class="sidebar-nav-text">Tier Summary</span>
+                                </a>
+                            </div>
+                            <div class="sidebar-nav-item">
+                                <a class="sidebar-nav-link" asp-controller="Owner" asp-action="SendEmail">
+                                    <i class="sidebar-nav-icon fas fa-paper-plane"></i>
+                                    <span class="sidebar-nav-text">Send Email</span>
+                                </a>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        @if (isProprietor)
+                        {
+                            @* Shop Owner Section *@
+                            <div class="sidebar-nav-section">
+                                <div class="sidebar-nav-title">My Shop</div>
+                                <div class="sidebar-nav-item">
+                                    <a class="sidebar-nav-link" asp-controller="ShopStock" asp-action="Index">
+                                        <i class="sidebar-nav-icon fas fa-boxes"></i>
+                                        <span class="sidebar-nav-text">Manage Stock</span>
+                                    </a>
+                                </div>
+                                <div class="sidebar-nav-item">
+                                    <a class="sidebar-nav-link" asp-controller="PointOfSale" asp-action="Index">
+                                        <i class="sidebar-nav-icon fas fa-cash-register"></i>
+                                        <span class="sidebar-nav-text">Point of Sale</span>
+                                    </a>
+                                </div>
+                            </div>
+                        }
+
+                        @* Customer Section *@
+                        <div class="sidebar-nav-section">
+                            <div class="sidebar-nav-title">Shopping</div>
+                            <div class="sidebar-nav-item">
+                                <a class="sidebar-nav-link" asp-controller="Products" asp-action="Cart">
+                                    <i class="sidebar-nav-icon fas fa-shopping-cart"></i>
+                                    <span class="sidebar-nav-text">Cart</span>
+                                    <span id="cartCountSidebar" class="sidebar-nav-badge" style="display:none;"></span>
+                                </a>
+                            </div>
+                            <div class="sidebar-nav-item">
+                                <a class="sidebar-nav-link" asp-controller="Wishlist" asp-action="Index">
+                                    <i class="sidebar-nav-icon fas fa-heart"></i>
+                                    <span class="sidebar-nav-text">Wishlist</span>
+                                    <span id="wishlistCountSidebar" class="sidebar-nav-badge" style="display:none;"></span>
+                                </a>
+                            </div>
+                            <div class="sidebar-nav-item">
+                                <a class="sidebar-nav-link" asp-controller="Messages" asp-action="Index">
+                                    <i class="sidebar-nav-icon fas fa-envelope"></i>
+                                    <span class="sidebar-nav-text">Messages</span>
+                                    <span id="messageCountSidebar" class="sidebar-nav-badge" style="display:none;"></span>
+                                </a>
+                            </div>
+                        </div>
+
+                        @* Account Section *@
+                        <div class="sidebar-nav-section">
+                            <div class="sidebar-nav-title">My Account</div>
+                            <div class="sidebar-nav-item">
+                                <a class="sidebar-nav-link" asp-controller="Account" asp-action="Dashboard">
+                                    <i class="sidebar-nav-icon fas fa-tachometer-alt"></i>
+                                    <span class="sidebar-nav-text">Dashboard</span>
+                                </a>
+                            </div>
+                            <div class="sidebar-nav-item">
+                                <a class="sidebar-nav-link" asp-controller="Account" asp-action="Orders">
+                                    <i class="sidebar-nav-icon fas fa-receipt"></i>
+                                    <span class="sidebar-nav-text">My Orders</span>
+                                </a>
+                            </div>
+                            <div class="sidebar-nav-item">
+                                <a class="sidebar-nav-link" asp-controller="Account" asp-action="PurchaseHistory">
+                                    <i class="sidebar-nav-icon fas fa-history"></i>
+                                    <span class="sidebar-nav-text">Purchase History</span>
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </nav>
+
+                @* Logout Button *@
+                <div class="sidebar-logout">
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="sidebar-logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        @* Main Content with Sidebar *@
+        <div class="main-content">
+            <div class="top-bar">
+                <h1 class="top-bar-title">@ViewData["Title"]</h1>
+                <div class="top-bar-actions">
+                    <!-- Messages and Cart icons removed from top bar per user request -->
+                </div>
+            </div>
+            
+            <main class="p-4">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                
+                <div class="row justify-content-center">
+                    <div class="col-xl-10">
+                        @RenderBody()
+                    </div>
+                </div>
+            </main>
+        </div> @* Close main-content div *@
+    }
+    else
+    {
+        <main class="container-fluid py-4">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            
+            <div class="row justify-content-center">
+                <div class="col-xl-10">
+                    @RenderBody()
+                </div>
+            </div>
+        </main>
+    }
+
+    <footer class="modern-footer">
+        <div class="footer-wave">
+            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z"></path>
+            </svg>
+        </div>
+        <div class="container">
+            <div class="row g-4 py-5">
+                <div class="col-lg-4 col-md-6">
+                    <div class="footer-brand">
+                        <div class="footer-logo">
+                            <i class="fas fa-gamepad"></i>
+                        </div>
+                        <h4 class="mt-3">Easy Games</h4>
+                        <!-- Footer description and social links removed per request -->
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="footer-title">Quick Links</h5>
+                    <ul class="footer-links">
+                        <li><a asp-controller="Home" asp-action="Index"><i class="fas fa-chevron-right"></i> Home</a></li>
+                        <li><a asp-controller="Products" asp-action="Index"><i class="fas fa-chevron-right"></i> Products</a></li>
+                        <li><a asp-controller="Account" asp-action="Dashboard"><i class="fas fa-chevron-right"></i> My Account</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <h5 class="footer-title">Contact Info</h5>
+                    <ul class="footer-contact">
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Gaming Street, Fun City</li>
+                        <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+                        <li><i class="fas fa-envelope"></i> info@easygames.com</li>
+                        <li><i class="fas fa-clock"></i> Mon-Sat: 9AM - 8PM</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        // Global function to refresh cart count badge
+        function refreshCartBadge() {
+            fetch('/Products/CartCount')
+                .then(r => r.json())
+                .then(count => {
+                    // Update sidebar badge (if exists)
+                    const sidebarBadge = document.getElementById('cartCountSidebar');
+                    if (sidebarBadge) {
+                        if (count > 0) {
+                            sidebarBadge.textContent = count;
+                            sidebarBadge.style.display = 'inline';
+                        } else {
+                            sidebarBadge.style.display = 'none';
+                        }
+                    }
+
+                    // Update top bar badge (if exists)
+                    const topBadge = document.getElementById('cartCountTop');
+                    if (topBadge) {
+                        if (count > 0) {
+                            topBadge.textContent = count;
+                            topBadge.style.display = 'inline';
+                        } else {
+                            topBadge.style.display = 'none';
+                        }
+                    }
+                })
+                .catch(() => {});
+        }
+
+        // Global function to refresh messages unread count badge
+        function refreshUnreadBadge() {
+            fetch('/Messages/UnreadCount')
+                .then(r => r.json())
+                .then(count => {
+                    // Update main navbar badge (if exists)
+                    const badge = document.getElementById('messageCount');
+                    if (badge) {
+                        if (count > 0) {
+                            badge.textContent = count;
+                            badge.style.display = 'inline';
+                        } else {
+                            badge.style.display = 'none';
+                        }
+                    }
+                    
+                    // Update top bar badge (if exists)
+                    const topBadge = document.getElementById('messageCountTop');
+                    if (topBadge) {
+                        if (count > 0) {
+                            topBadge.textContent = count;
+                            topBadge.style.display = 'inline';
+                        } else {
+                            topBadge.style.display = 'none';
+                        }
+                    }
+                    
+                    // Update sidebar badge (if exists)
+                    const sidebarBadge = document.getElementById('messageCountSidebar');
+                    if (sidebarBadge) {
+                        if (count > 0) {
+                            sidebarBadge.textContent = count;
+                            sidebarBadge.style.display = 'inline';
+                        } else {
+                            sidebarBadge.style.display = 'none';
+                        }
+                    }
+                })
+                .catch(() => {});
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshCartBadge();
+            refreshUnreadBadge();
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

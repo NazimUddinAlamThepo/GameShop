@@ -1,0 +1,706 @@
+@{
+    ViewData["Title"] = "Owner Dashboard";
+}
+
+<style>
+    /* Modern Owner Dashboard - Complete Redesign */
+    .owner-dashboard-container {
+        padding: 1.5rem 0;
+    }
+
+    /* Hero Header with Stats */
+    .dashboard-hero {
+        background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(45, 212, 191, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .dashboard-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(45, 212, 191, 0.1) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-title {
+        color: #a7f3d0;
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .hero-title i {
+        font-size: 1.8rem;
+    }
+
+    .hero-subtitle {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .hero-stat-item {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 1rem;
+        border: 1px solid rgba(45, 212, 191, 0.15);
+        transition: all 0.3s ease;
+    }
+
+    .hero-stat-item:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(45, 212, 191, 0.3);
+        transform: translateY(-3px);
+    }
+
+    .hero-stat-label {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.8rem;
+        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .hero-stat-value {
+        color: #a7f3d0;
+        font-size: 1.5rem;
+        font-weight: 800;
+    }
+
+    /* Compact Metric Cards */
+    .metrics-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .metric-card {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border-radius: 14px;
+        padding: 1.2rem;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(45, 212, 191, 0.15);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .metric-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #2dd4bf 0%, #14b8a6 100%);
+    }
+
+    .metric-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 30px rgba(45, 212, 191, 0.2);
+        border-color: rgba(45, 212, 191, 0.3);
+    }
+
+    .metric-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.8rem;
+    }
+
+    .metric-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+        box-shadow: 0 3px 12px rgba(45, 212, 191, 0.3);
+    }
+
+    .metric-icon i {
+        font-size: 1.3rem;
+        color: white;
+    }
+
+    .metric-trend {
+        font-size: 0.75rem;
+        padding: 0.3rem 0.6rem;
+        border-radius: 12px;
+        font-weight: 600;
+    }
+
+    .metric-trend.up {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+    }
+
+    .metric-value {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #a7f3d0;
+        margin-bottom: 0.2rem;
+    }
+
+    .metric-label {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .metric-footer {
+        margin-top: 0.8rem;
+        padding-top: 0.8rem;
+        border-top: 1px solid rgba(45, 212, 191, 0.1);
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Color Variants */
+    .metric-card.revenue::before {
+        background: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%);
+    }
+
+    .metric-card.revenue .metric-icon {
+        background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+        box-shadow: 0 3px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    .metric-card.profit::before {
+        background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+    }
+
+    .metric-card.profit .metric-icon {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        box-shadow: 0 3px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .metric-card.orders::before {
+        background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+    }
+
+    .metric-card.orders .metric-icon {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        box-shadow: 0 3px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .metric-card.users::before {
+        background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%);
+    }
+
+    .metric-card.users .metric-icon {
+        background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        box-shadow: 0 3px 12px rgba(139, 92, 246, 0.3);
+    }
+
+    /* Action Grid */
+    .action-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+
+    .action-card {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: 1px solid rgba(45, 212, 191, 0.15);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(45, 212, 191, 0.2);
+        border-color: rgba(45, 212, 191, 0.3);
+    }
+
+    .action-card-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 15px rgba(45, 212, 191, 0.3);
+    }
+
+    .action-card-icon i {
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .action-card-title {
+        color: #a7f3d0;
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .action-card-description {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+        flex: 1;
+    }
+
+    .action-card-buttons {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        flex: 1;
+        min-width: 120px;
+        padding: 0.6rem 1rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-action-primary {
+        background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+        color: white;
+        box-shadow: 0 3px 12px rgba(45, 212, 191, 0.3);
+    }
+
+    .btn-action-primary:hover {
+        background: linear-gradient(135deg, #14b8a6 0%, #2dd4bf 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 16px rgba(45, 212, 191, 0.4);
+    }
+
+    .btn-action-secondary {
+        background: rgba(45, 212, 191, 0.1);
+        color: #2dd4bf;
+        border: 1px solid rgba(45, 212, 191, 0.3);
+    }
+
+    .btn-action-secondary:hover {
+        background: rgba(45, 212, 191, 0.2);
+        border-color: rgba(45, 212, 191, 0.5);
+    }
+
+    /* Quick Actions Bar */
+    .quick-actions-bar {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border-radius: 16px;
+        padding: 1.2rem;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(45, 212, 191, 0.15);
+        margin-bottom: 2rem;
+    }
+
+    .quick-actions-title {
+        color: #a7f3d0;
+        font-size: 0.9rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .quick-actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.8rem;
+    }
+
+    .quick-action-btn {
+        background: rgba(45, 212, 191, 0.08);
+        border: 1px solid rgba(45, 212, 191, 0.2);
+        border-radius: 12px;
+        padding: 1rem 0.8rem;
+        text-align: center;
+        color: #a7f3d0;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .quick-action-btn:hover {
+        background: rgba(45, 212, 191, 0.15);
+        border-color: rgba(45, 212, 191, 0.4);
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(45, 212, 191, 0.2);
+        color: #2dd4bf;
+    }
+
+    .quick-action-btn i {
+        font-size: 1.5rem;
+    }
+
+    .quick-action-btn span {
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* Alerts Section */
+    .alerts-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1rem;
+    }
+
+    .alert-card {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(239, 68, 68, 0.1) 100%);
+        border-radius: 14px;
+        padding: 1.2rem;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .alert-card.info {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(37, 99, 235, 0.1) 100%);
+        border-color: rgba(59, 130, 246, 0.3);
+    }
+
+    .alert-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+    }
+
+    .alert-card .alert-icon {
+        background: rgba(245, 158, 11, 0.2);
+        color: #f59e0b;
+    }
+
+    .alert-card.info .alert-icon {
+        background: rgba(59, 130, 246, 0.2);
+        color: #3b82f6;
+    }
+
+    .alert-content strong {
+        color: #f59e0b;
+        display: block;
+        margin-bottom: 0.2rem;
+    }
+
+    .alert-card.info .alert-content strong {
+        color: #3b82f6;
+    }
+
+    .alert-content p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.85rem;
+        margin: 0;
+    }
+
+    .alert-content a {
+        color: #2dd4bf;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .alert-content a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="owner-dashboard-container">
+    <!-- Hero Header -->
+    <div class="dashboard-hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <i class="fas fa-chart-line"></i>
+                TechHub Owner Dashboard
+            </h1>
+            <p class="hero-subtitle">Real-time business overview and management center</p>
+            
+            <div class="hero-stats-grid">
+                <div class="hero-stat-item">
+                    <div class="hero-stat-label">Total Revenue</div>
+                    <div class="hero-stat-value">$@((ViewBag.TotalRevenue ?? 0m).ToString("N2"))</div>
+                </div>
+                <div class="hero-stat-item">
+                    <div class="hero-stat-label">Total Profit</div>
+                    <div class="hero-stat-value">$@((ViewBag.TotalProfit ?? 0m).ToString("N2"))</div>
+                </div>
+                <div class="hero-stat-item">
+                    <div class="hero-stat-label">Total Orders</div>
+                    <div class="hero-stat-value">@ViewBag.TotalOrders</div>
+                </div>
+                <div class="hero-stat-item">
+                    <div class="hero-stat-label">Registered Users</div>
+                    <div class="hero-stat-value">@ViewBag.TotalUsers</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Performance Metrics -->
+    <div class="metrics-row">
+        <div class="metric-card revenue">
+            <div class="metric-card-header">
+                <div class="metric-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <span class="metric-trend up"><i class="fas fa-arrow-up"></i> Online</span>
+            </div>
+            <div class="metric-value">$@((ViewBag.TotalRevenue ?? 0m).ToString("N2"))</div>
+            <div class="metric-label">Online Sales Revenue</div>
+            <div class="metric-footer">All-time sales revenue</div>
+        </div>
+
+        <div class="metric-card profit">
+            <div class="metric-card-header">
+                <div class="metric-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+            <div class="metric-value">$@((ViewBag.TotalProfit ?? 0m).ToString("N2"))</div>
+            <div class="metric-label">Online Profit</div>
+            <div class="metric-footer">Delivered/Shipped orders</div>
+        </div>
+
+        <div class="metric-card orders">
+            <div class="metric-card-header">
+                <div class="metric-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <span class="metric-trend up"><i class="fas fa-clock"></i> @ViewBag.RecentOrders</span>
+            </div>
+            <div class="metric-value">@ViewBag.TotalOrders</div>
+            <div class="metric-label">Total Orders</div>
+            <div class="metric-footer">@ViewBag.RecentOrders new this week</div>
+        </div>
+
+        <div class="metric-card users">
+            <div class="metric-card-header">
+                <div class="metric-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <span class="metric-trend up"><i class="fas fa-plus"></i> @ViewBag.NewUsersThisMonth</span>
+            </div>
+            <div class="metric-value">@ViewBag.TotalUsers</div>
+            <div class="metric-label">Total Users</div>
+            <div class="metric-footer">+@ViewBag.NewUsersThisMonth this month</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-card-header">
+                <div class="metric-icon">
+                    <i class="fas fa-store"></i>
+                </div>
+            </div>
+            <div class="metric-value">$@((ViewBag.TotalShopSalesRevenue ?? 0m).ToString("N2"))</div>
+            <div class="metric-label">Shop Sales Revenue</div>
+            <div class="metric-footer">Sales Count: @ViewBag.TotalShopSalesCount</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-card-header">
+                <div class="metric-icon">
+                    <i class="fas fa-boxes"></i>
+                </div>
+            </div>
+            <div class="metric-value">@ViewBag.TotalProducts</div>
+            <div class="metric-label">Total Products</div>
+            <div class="metric-footer">@ViewBag.ActiveProducts active</div>
+        </div>
+
+        <div class="metric-card revenue">
+            <div class="metric-card-header">
+                <div class="metric-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+            </div>
+            <div class="metric-value">@ViewBag.LowStockProducts</div>
+            <div class="metric-label">Low Stock Items</div>
+            <div class="metric-footer">Need restocking</div>
+        </div>
+
+        <div class="metric-card profit">
+            <div class="metric-card-header">
+                <div class="metric-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+            </div>
+            <div class="metric-value">$@((ViewBag.StockValue ?? 0m).ToString("N2"))</div>
+            <div class="metric-label">Stock Value</div>
+            <div class="metric-footer">Cost basis</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions-bar">
+        <div class="quick-actions-title"><i class="fas fa-bolt me-2"></i>Quick Actions</div>
+        <div class="quick-actions-grid">
+            <a asp-action="CreateProduct" class="quick-action-btn">
+                <i class="fas fa-plus"></i>
+                <span>Add Product</span>
+            </a>
+            <a asp-controller="Products" asp-action="Index" class="quick-action-btn">
+                <i class="fas fa-store"></i>
+                <span>View Store</span>
+            </a>
+            <a asp-action="Stock" class="quick-action-btn">
+                <i class="fas fa-warehouse"></i>
+                <span>Check Stock</span>
+            </a>
+            <a asp-action="OrderManagement" class="quick-action-btn">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Orders</span>
+            </a>
+            <a asp-action="UserAnalytics" class="quick-action-btn">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+            <a asp-action="Users" class="quick-action-btn">
+                <i class="fas fa-user-cog"></i>
+                <span>Users</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Management Tools -->
+    <div class="action-grid">
+        <div class="action-card">
+            <div class="action-card-icon">
+                <i class="fas fa-boxes"></i>
+            </div>
+            <div class="action-card-title">Stock Management</div>
+            <div class="action-card-description">Manage inventory, add new products, update stock levels, and monitor availability</div>
+            <div class="action-card-buttons">
+                <a asp-action="Stock" class="btn-action btn-action-primary">
+                    <i class="fas fa-warehouse me-1"></i>Manage Stock
+                </a>
+                <a asp-action="CreateProduct" class="btn-action btn-action-secondary">
+                    <i class="fas fa-plus me-1"></i>Add Product
+                </a>
+            </div>
+        </div>
+
+        <div class="action-card">
+            <div class="action-card-icon">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="action-card-title">Order Management</div>
+            <div class="action-card-description">View and manage customer orders, update order status, and track deliveries</div>
+            <div class="action-card-buttons">
+                <a asp-action="OrderManagement" class="btn-action btn-action-primary">
+                    <i class="fas fa-list me-1"></i>View Orders
+                </a>
+                <span class="badge bg-info" style="align-self: center;">@ViewBag.RecentOrders new</span>
+            </div>
+        </div>
+
+        <div class="action-card">
+            <div class="action-card-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="action-card-title">User Management</div>
+            <div class="action-card-description">View and manage registered users, monitor activity, and handle accounts</div>
+            <div class="action-card-buttons">
+                <a asp-action="Users" class="btn-action btn-action-primary">
+                    <i class="fas fa-user-cog me-1"></i>Manage Users
+                </a>
+                <span class="badge bg-success" style="align-self: center;">@ViewBag.TotalUsers total</span>
+            </div>
+        </div>
+
+        <div class="action-card">
+            <div class="action-card-icon">
+                <i class="fas fa-chart-bar"></i>
+            </div>
+            <div class="action-card-title">Customer Analytics</div>
+            <div class="action-card-description">View detailed customer analytics, tier summaries, and sales performance data</div>
+            <div class="action-card-buttons">
+                <a asp-action="UserAnalytics" class="btn-action btn-action-primary">
+                    <i class="fas fa-chart-bar me-1"></i>View Analytics
+                </a>
+                <a asp-action="TierSummary" class="btn-action btn-action-secondary">
+                    <i class="fas fa-crown me-1"></i>Tier Summary
+                </a>
+            </div>
+        </div>
+
+        <div class="action-card">
+            <div class="action-card-icon">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="action-card-title">Email Communication</div>
+            <div class="action-card-description">Send emails to customer groups, manage communication campaigns, and customer outreach</div>
+            <div class="action-card-buttons">
+                <a asp-action="SendEmail" class="btn-action btn-action-primary" style="flex: none; width: 100%;">
+                    <i class="fas fa-paper-plane me-1"></i>Send Email Campaign
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Alerts -->
+    @if (ViewBag.LowStockProducts > 0 || ViewBag.RecentOrders > 0)
+    {
+        <div class="alerts-container">
+            @if (ViewBag.LowStockProducts > 0)
+            {
+                <div class="alert-card">
+                    <div class="alert-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="alert-content">
+                        <strong>Low Stock Alert!</strong>
+                        <p>@ViewBag.LowStockProducts products need restocking. <a asp-action="Stock">View stock →</a></p>
+                    </div>
+                </div>
+            }
+            @if (ViewBag.RecentOrders > 0)
+            {
+                <div class="alert-card info">
+                    <div class="alert-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="alert-content">
+                        <strong>New Orders!</strong>
+                        <p>@ViewBag.RecentOrders new orders this week. <a asp-action="OrderManagement">Manage orders →</a></p>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

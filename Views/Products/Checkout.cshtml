@@ -1,0 +1,140 @@
+@* 
+    Checkout Page - Final step where customers complete their purchase
+    This page displays order items, calculates totals, and collects shipping information
+*@
+@model TechHub.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+@* Page header with checkout title and description *@
+<div class="mb-4">
+    <h2><i class="fas fa-credit-card me-2"></i>Checkout</h2>
+    <p class="text-muted">Complete your order</p>
+</div>
+
+@* Main checkout form - submits to ProcessCheckout action when user places order *@
+<form asp-action="ProcessCheckout" method="post">
+    <div class="row">
+        @* Left column - Shipping info and order items *@
+        <div class="col-lg-8">
+            @* Shipping Information Card - Collect customer's delivery details *@
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-shipping-fast me-2"></i>Shipping Information
+                    </h5>
+                    
+                    @* Shipping address field - Optional, customer can leave blank for local pickup *@
+                    <div class="mb-3">
+                        <label asp-for="ShippingAddress" class="form-label">Shipping Address</label>
+                        <textarea asp-for="ShippingAddress" class="form-control" rows="3" placeholder="Enter your full shipping address" data-val="false"></textarea>
+                        <span asp-validation-for="ShippingAddress" class="text-danger"></span>
+                    </div>
+                    
+                    @* Contact number field - Using Notes field to collect customer's phone number *@
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label">Contact Number</label>
+                        <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Enter your reachable contact number" data-val="false"></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            
+            @* Order Items Card - Display all products in customer's cart *@
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-list me-2"></i>Order Items
+                    </h5>
+                    
+                    @* Loop through each item in the cart and display details *@
+                    @foreach (var item in Model.Cart.CartItems)
+                    {
+                        <div class="row align-items-center py-2 border-bottom">
+                            @* Product image or default icon *@
+                            <div class="col-md-2">
+                                @if (!string.IsNullOrEmpty(item.ProductImageUrl))
+                                {
+                                    <img src="@item.ProductImageUrl" alt="@item.ProductName" class="img-fluid rounded" style="max-height: 60px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    @* Default icon when no product image is available *@
+                                    <div class="bg-primary rounded d-flex align-items-center justify-content-center" style="height: 60px; width: 60px;">
+                                        <i class="fas fa-microchip text-white"></i>
+                                    </div>
+                                }
+                            </div>
+                            @* Product name and individual price *@
+                            <div class="col-md-6">
+                                <h6 class="mb-1">@item.ProductName</h6>
+                                <small class="text-muted">$@item.Price.ToString("N2") each</small>
+                            </div>
+                            @* Quantity badge *@
+                            <div class="col-md-2 text-center">
+                                <span class="badge bg-secondary">Qty: @item.Quantity</span>
+                            </div>
+                            @* Total price for this item (quantity × price) *@
+                            <div class="col-md-2 text-end">
+                                <strong class="text-success">$@item.TotalPrice.ToString("N2")</strong>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        @* Right column - Order summary and payment actions *@
+        <div class="col-lg-4">
+            @* Sticky order summary card - stays visible while scrolling *@
+            <div class="card sticky-top">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-receipt me-2"></i>Order Summary
+                    </h5>
+                    
+                    @* Price breakdown section *@
+                    <div class="order-summary">
+                        @* Subtotal - total cost of all items before taxes *@
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal (@Model.Cart.TotalItems items):</span>
+                            <span>$@Model.Cart.TotalAmount.ToString("N2")</span>
+                        </div>
+                        @* Free shipping promotion *@
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Shipping:</span>
+                            <span class="text-success">Free</span>
+                        </div>
+                        @* Tax calculation (8% sales tax) *@
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tax (8%):</span>
+                            <span>$@((Model.Cart.TotalAmount * 0.08m).ToString("N2"))</span>
+                        </div>
+                        <hr>
+                        @* Final total including tax *@
+                        <div class="d-flex justify-content-between mb-4">
+                            <strong>Total:</strong>
+                            <strong class="text-success">$@((Model.Cart.TotalAmount * 1.08m).ToString("N2"))</strong>
+                        </div>
+                    </div>
+                    
+                    @* Place order button - submits the form to complete purchase *@
+                    <button type="submit" class="btn btn-success btn-lg w-100 mb-3">
+                        <i class="fas fa-check me-2"></i>Place Order
+                    </button>
+                    
+                    @* Back to cart link - allows customer to modify their order *@
+                    <a asp-action="Cart" class="btn btn-outline-secondary w-100">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Cart
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@* Include client-side validation scripts for form validation *@
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

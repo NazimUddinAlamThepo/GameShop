@@ -1,0 +1,284 @@
+@model IEnumerable<TechHub.ViewModels.SalesHistoryViewModel>
+@using TechHub.Models
+@{
+    ViewData["Title"] = "User Sales History";
+    var user = ViewBag.User as ApplicationUser;
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-lg bg-dark">
+                <div class="card-header bg-primary text-white">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="mb-0">
+                                <i class="fas fa-user-chart"></i> 
+                                Sales History - @user?.FullName
+                            </h3>
+                            <p class="mb-0 text-light">
+                                <i class="fas fa-envelope"></i> @user?.Email |
+                                <i class="fas fa-crown"></i> @user?.TierDisplayName Customer
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <a href="@Url.Action("UserAnalytics", "Owner")" class="btn btn-outline-light">
+                                <i class="fas fa-arrow-left"></i> Back to Analytics
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body bg-dark text-light">
+                    @if (Model.Any())
+                    {
+                        <!-- Summary Statistics -->
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="card bg-info text-white">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-shopping-cart fa-2x mb-2"></i>
+                                        <h4>@Model.Count()</h4>
+                                        <p class="mb-0">Total Transactions</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-success text-white">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-dollar-sign fa-2x mb-2"></i>
+                                        <h4>$@(Model.Sum(m => m.TotalRevenue).ToString("F2"))</h4>
+                                        <p class="mb-0">Total Revenue</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-warning text-white">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-chart-line fa-2x mb-2"></i>
+                                        <h4>$@(Model.Sum(m => m.TotalProfit).ToString("F2"))</h4>
+                                        <p class="mb-0">Total Profit</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-secondary text-white">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-percentage fa-2x mb-2"></i>
+                                        @{
+                                            var totalRevenue = Model.Sum(m => m.TotalRevenue);
+                                            var totalProfit = Model.Sum(m => m.TotalProfit);
+                                            var avgMargin = totalRevenue > 0 ? (totalProfit / totalRevenue * 100) : 0;
+                                        }
+                                        <h4>@avgMargin.ToString("F1")%</h4>
+                                        <p class="mb-0">Avg Profit Margin</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sales History Table -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card bg-secondary">
+                                    <div class="card-header bg-dark text-white">
+                                        <h5 class="mb-0">
+                                            <i class="fas fa-history"></i> Detailed Sales History
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-dark table-striped table-hover">
+                                                <thead class="table-primary">
+                                                    <tr>
+                                                        <th>Sale Date</th>
+                                                        <th>Order #</th>
+                                                        <th>Product</th>
+                                                        <th>Quantity</th>
+                                                        <th>Unit Price</th>
+                                                        <th>Revenue</th>
+                                                        <th>Cost</th>
+                                                        <th>Profit/Unit</th>
+                                                        <th>Total Profit</th>
+                                                        <th>Margin %</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var sale in Model)
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                <i class="fas fa-calendar-alt me-1"></i>
+                                                                @sale.SaleDate.ToString("MMM dd, yyyy")
+                                                                <br/>
+                                                                <small class="text-muted">@sale.SaleDate.ToString("hh:mm tt")</small>
+                                                            </td>
+                                                            <td>
+                                                                <span class="badge bg-info">@sale.OrderNumber</span>
+                                                            </td>
+                                                            <td>
+                                                                <strong>@sale.ProductName</strong>
+                                                            </td>
+                                                            <td>
+                                                                <span class="badge bg-secondary">@sale.Quantity</span>
+                                                            </td>
+                                                            <td>
+                                                                <strong class="text-success">$@(sale.SellingPrice.ToString("F2"))</strong>
+                                                            </td>
+                                                            <td>
+                                                                <strong class="text-success">$@(sale.TotalRevenue.ToString("F2"))</strong>
+                                                            </td>
+                                                            <td>
+                                                                <span class="text-warning">$@((sale.BuyingPrice * sale.Quantity).ToString("F2"))</span>
+                                                            </td>
+                                                            <td>
+                                                                <span class="text-info">$@(sale.ProfitPerUnit.ToString("F2"))</span>
+                                                            </td>
+                                                            <td>
+                                                                <strong class="text-primary">$@(sale.TotalProfit.ToString("F2"))</strong>
+                                                            </td>
+                                                            <td>
+                                                                @{
+                                                                    string marginClass = sale.ProfitMarginPercentage >= 30 ? "text-success" : 
+                                                                                        sale.ProfitMarginPercentage >= 15 ? "text-warning" : "text-danger";
+                                                                }
+                                                                <span class="@marginClass">
+                                                                    <strong>@sale.ProfitMarginPercentage.ToString("F1")%</strong>
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                                <tfoot class="table-dark">
+                                                    <tr>
+                                                        <th colspan="4">Totals:</th>
+                                                        <th></th>
+                                                        <th class="text-success">$@(Model.Sum(m => m.TotalRevenue).ToString("F2"))</th>
+                                                        <th class="text-warning">$@(Model.Sum(m => m.BuyingPrice * m.Quantity).ToString("F2"))</th>
+                                                        <th></th>
+                                                        <th class="text-primary">$@(Model.Sum(m => m.TotalProfit).ToString("F2"))</th>
+                                                        <th class="@(avgMargin >= 30 ? "text-success" : avgMargin >= 15 ? "text-warning" : "text-danger")">
+                                                            @avgMargin.ToString("F1")%
+                                                        </th>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Monthly Performance Chart -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card bg-secondary">
+                                    <div class="card-header bg-dark text-white">
+                                        <h5 class="mb-0">
+                                            <i class="fas fa-chart-bar"></i> Monthly Performance Summary
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        @{
+                                            var monthlyData = Model.GroupBy(m => new { m.SaleDate.Year, m.SaleDate.Month })
+                                                                  .Select(g => new {
+                                                                      Month = new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMM yyyy"),
+                                                                      Revenue = g.Sum(m => m.TotalRevenue),
+                                                                      Profit = g.Sum(m => m.TotalProfit),
+                                                                      Transactions = g.Count(),
+                                                                      AvgMargin = g.Sum(m => m.TotalRevenue) > 0 ? (g.Sum(m => m.TotalProfit) / g.Sum(m => m.TotalRevenue) * 100) : 0
+                                                                  }).OrderBy(g => g.Month).ToList();
+                                        }
+                                        
+                                        @if (monthlyData.Any())
+                                        {
+                                            <div class="table-responsive">
+                                                <table class="table table-dark table-sm">
+                                                    <thead class="table-primary">
+                                                        <tr>
+                                                            <th>Month</th>
+                                                            <th>Transactions</th>
+                                                            <th>Revenue</th>
+                                                            <th>Profit</th>
+                                                            <th>Avg Margin</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var month in monthlyData)
+                                                        {
+                                                            <tr>
+                                                                <td><strong>@month.Month</strong></td>
+                                                                <td><span class="badge bg-info">@month.Transactions</span></td>
+                                                                <td class="text-success">$@(month.Revenue.ToString("F2"))</td>
+                                                                <td class="text-primary">$@(month.Profit.ToString("F2"))</td>
+                                                                <td class="@(month.AvgMargin >= 30 ? "text-success" : month.AvgMargin >= 15 ? "text-warning" : "text-danger")">
+                                                                    @month.AvgMargin.ToString("F1")%
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <p class="text-muted text-center">No monthly data available</p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Empty State -->
+                        <div class="text-center py-5">
+                            <i class="fas fa-chart-line fa-5x text-muted mb-4"></i>
+                            <h3 class="text-muted">No Sales History</h3>
+                            <p class="lead text-muted">
+                                This user hasn't made any purchases yet.
+                            </p>
+                            <a href="@Url.Action("UserAnalytics", "Owner")" class="btn btn-primary">
+                                <i class="fas fa-arrow-left"></i> Back to User Analytics
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.table-dark th {
+    border-color: #495057;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.text-success { color: #28a745 !important; }
+.text-warning { color: #ffc107 !important; }
+.text-danger { color: #dc3545 !important; }
+.text-info { color: #17a2b8 !important; }
+.text-primary { color: #007bff !important; }
+
+/* Responsive adjustments */
+@@media (max-width: 768px) {
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+}
+</style>

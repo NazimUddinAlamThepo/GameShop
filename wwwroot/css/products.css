@@ -1,0 +1,204 @@
+/* ========================================
+   PRODUCTS PAGE DESIGN - Blue/Teal/Orange Theme
+   ======================================== */
+
+/* Page Header */
+.products-header {
+    background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+    padding: 60px 0;
+    margin: -20px -12px 40px -12px;
+    border-radius: 0 0 20px 20px;
+    text-align: center;
+}
+
+.products-header h2 {
+    font-size: 3rem;
+    font-weight: 800;
+    color: white !important;
+    margin-bottom: 15px;
+}
+
+.products-header p {
+    font-size: 1.2rem;
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.products-header i {
+    background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Filter Section */
+.filter-section {
+    background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.filter-section .form-label {
+    color: white !important;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.filter-section .form-control,
+.filter-section .form-select {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white !important;
+    padding: 12px 18px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.filter-section .form-control:focus,
+.filter-section .form-select:focus {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #FF6B35;
+    box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
+    color: white !important;
+}
+
+.filter-section .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.filter-section .form-select option {
+    background: #1a202c;
+    color: white;
+}
+
+.filter-section .btn-primary {
+    background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+    border: none;
+    padding: 12px 24px;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.filter-section .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 107, 53, 0.5);
+    background: linear-gradient(135deg, #F7931E 0%, #FF6B35 100%);
+}
+
+.filter-section .btn-outline-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: white !important;
+    padding: 12px 24px;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.filter-section .btn-outline-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-2px);
+}
+
+/* Product Grid - Matching Home Page */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 30px;
+    margin-bottom: 40px;
+}
+
+@media (max-width: 768px) {
+    .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+    }
+}
+
+/* Pagination */
+.pagination-section {
+    display: flex;
+    justify-content: center;
+    margin-top: 50px;
+}
+
+.pagination {
+    gap: 8px;
+}
+
+.pagination .page-item .page-link {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white !important;
+    padding: 12px 18px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+
+.pagination .page-item .page-link:hover {
+    background: rgba(255, 107, 53, 0.2);
+    border-color: #FF6B35;
+    transform: translateY(-2px);
+}
+
+.pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+    border-color: transparent;
+    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+}
+
+.pagination .page-item.disabled .page-link {
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Product Count Info */
+.product-count-info {
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(247, 147, 30, 0.1) 100%);
+    border: 1px solid rgba(255, 107, 53, 0.3);
+    padding: 15px 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.product-count-info p {
+    color: rgba(255, 255, 255, 0.9) !important;
+    margin: 0;
+    font-weight: 500;
+}
+
+/* Empty State */
+.no-products-found {
+    text-align: center;
+    padding: 80px 40px;
+    background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.no-products-found i {
+    font-size: 5rem;
+    background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 25px;
+}
+
+.no-products-found h4 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: white !important;
+    margin-bottom: 15px;
+}
+
+.no-products-found p {
+    color: rgba(255, 255, 255, 0.6) !important;
+    font-size: 1.1rem;
+}

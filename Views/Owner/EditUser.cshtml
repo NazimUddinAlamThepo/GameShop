@@ -1,0 +1,257 @@
+@model TechHub.ViewModels.EditUserViewModel
+@{
+    ViewData["Title"] = "Edit User";
+}
+
+<style>
+    .edit-page-header {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(45, 212, 191, 0.2);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+    
+    .edit-page-header h2 {
+        color: #a7f3d0;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        font-size: 1.8rem;
+    }
+    
+    .edit-page-header p {
+        color: rgba(255,255,255,0.7);
+        margin: 0;
+    }
+    
+    .edit-card {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border-radius: 20px;
+        padding: 2rem;
+        border: 1px solid rgba(255,255,255,0.05);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+    
+    .info-card {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border-radius: 20px;
+        padding: 1.5rem;
+        border: 1px solid rgba(255,255,255,0.05);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+    
+    .info-card-title {
+        color: #2dd4bf;
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+    
+    .info-card ul {
+        margin: 0;
+        padding: 0;
+    }
+    
+    .info-card li {
+        color: rgba(255,255,255,0.7);
+        font-size: 0.9rem;
+        margin-bottom: 0.8rem;
+        display: flex;
+        align-items: start;
+        gap: 0.5rem;
+    }
+    
+    .info-card li:last-child {
+        margin-bottom: 0;
+    }
+    
+    .form-section-title {
+        color: #2dd4bf;
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 1.2rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid rgba(45, 212, 191, 0.2);
+    }
+    
+    .edit-card .form-label {
+        color: rgba(255,255,255,0.9);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .edit-card .form-control,
+    .edit-card .form-select {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(45, 212, 191, 0.2);
+        color: #fff;
+        border-radius: 10px;
+        padding: 0.65rem 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .edit-card .form-control:focus,
+    .edit-card .form-select:focus {
+        background: rgba(255,255,255,0.08);
+        border-color: #2dd4bf;
+        box-shadow: 0 0 0 0.2rem rgba(45, 212, 191, 0.15);
+        color: #fff;
+    }
+    
+    .edit-card .form-control::placeholder {
+        color: rgba(255,255,255,0.4);
+    }
+    
+    .edit-card .form-text {
+        color: rgba(255,255,255,0.5);
+        font-size: 0.8rem;
+    }
+    
+    .edit-card .form-check-input {
+        background: rgba(255,255,255,0.05);
+        border: 2px solid rgba(45, 212, 191, 0.3);
+        width: 1.3rem;
+        height: 1.3rem;
+    }
+    
+    .edit-card .form-check-input:checked {
+        background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+        border-color: #2dd4bf;
+    }
+    
+    .edit-card .form-check-label {
+        color: rgba(255,255,255,0.85);
+        margin-left: 0.5rem;
+    }
+    
+    .edit-card .btn {
+        padding: 0.75rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .edit-card .btn-primary {
+        background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+        border: none;
+        box-shadow: 0 4px 15px rgba(45, 212, 191, 0.3);
+    }
+    
+    .edit-card .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(45, 212, 191, 0.4);
+    }
+    
+    .edit-card .btn-secondary {
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: #fff;
+    }
+    
+    .edit-card .btn-secondary:hover {
+        background: rgba(255,255,255,0.12);
+        border-color: rgba(255,255,255,0.3);
+    }
+    
+    .text-danger {
+        color: #f87171 !important;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+    }
+</style>
+
+<div class="edit-page-header">
+    <h2><i class="fas fa-user-edit me-2"></i>Edit User</h2>
+    <p>Update user information and permissions</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="edit-card">
+            <form asp-action="EditUser" method="post">
+                <input asp-for="Id" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                
+                <h5 class="form-section-title"><i class="fas fa-user me-2"></i>Personal Information</h5>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="FirstName" class="form-label">First Name</label>
+                        <input asp-for="FirstName" class="form-control" placeholder="Enter first name" />
+                        <span asp-validation-for="FirstName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="LastName" class="form-label">Last Name</label>
+                        <input asp-for="LastName" class="form-control" placeholder="Enter last name" />
+                        <span asp-validation-for="LastName" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label">Email Address</label>
+                    <input asp-for="Email" class="form-control" placeholder="Enter email address" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Address" class="form-label">Address</label>
+                    <textarea asp-for="Address" class="form-control" rows="3" placeholder="Enter address" data-val="false"></textarea>
+                    <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+
+                <h5 class="form-section-title"><i class="fas fa-shield-alt me-2"></i>Permissions</h5>
+
+                <div class="mb-4">
+                    <div class="form-check">
+                        <input asp-for="IsOwner" class="form-check-input" />
+                        <label asp-for="IsOwner" class="form-check-label">
+                            <i class="fas fa-crown me-1"></i>Grant Administrator Privileges
+                        </label>
+                    </div>
+                    <small class="form-text">Administrator privileges grant full system access including user management and financial reports</small>
+                </div>
+
+                <div class="d-flex gap-3 mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Update User
+                    </button>
+                    <a asp-action="Users" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Users
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="info-card">
+            <h6 class="info-card-title">
+                <i class="fas fa-info-circle me-2"></i>Important Notes
+            </h6>
+            <ul class="list-unstyled">
+                <li>
+                    <i class="fas fa-shield-alt text-warning"></i>
+                    <span>Main owner account cannot be modified</span>
+                </li>
+                <li>
+                    <i class="fas fa-envelope text-info"></i>
+                    <span>Email changes require user to re-login</span>
+                </li>
+                <li>
+                    <i class="fas fa-crown text-warning"></i>
+                    <span>Admin privileges grant full system access</span>
+                </li>
+                <li>
+                    <i class="fas fa-save text-success"></i>
+                    <span>Changes are saved immediately</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,622 @@
+﻿@model TechHub.ViewModels.SendEmailViewModel
+@{
+    ViewData["Title"] = "Send Group Email";
+    var totalRecipients = (ViewBag.AllUsersCount ?? 0) + (ViewBag.PlatinumCount ?? 0) + (ViewBag.GoldCount ?? 0) + (ViewBag.SilverCount ?? 0) + (ViewBag.BronzeCount ?? 0) + (ViewBag.GmailCount ?? 0);
+}
+
+<!-- Hero Header -->
+<div class="hero-header mb-5">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-12">
+                <h1 class="display-4 fw-bold mb-2">
+                    <i class="fas fa-paper-plane me-3"></i>Send Group Email
+                </h1>
+                <p class="lead mb-0 opacity-75">Communicate with your customers through targeted email campaigns</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Overview -->
+<div class="row g-4 mb-5">
+    <div class="col-md-6 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon bg-gradient-primary">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@(ViewBag.AllUsersCount ?? 0)</div>
+                <div class="stat-label">All Users</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
+                <i class="fas fa-crown"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@(ViewBag.PlatinumCount ?? 0)</div>
+                <div class="stat-label">Platinum</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                <i class="fas fa-medal"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@(ViewBag.GoldCount ?? 0)</div>
+                <div class="stat-label">Gold</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #64748b 0%, #475569 100%);">
+                <i class="fas fa-award"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@(ViewBag.SilverCount ?? 0)</div>
+                <div class="stat-label">Silver</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);">
+                <i class="fas fa-certificate"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@(ViewBag.BronzeCount ?? 0)</div>
+                <div class="stat-label">Bronze</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon bg-gradient-info">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@(ViewBag.GmailCount ?? 0)</div>
+                <div class="stat-label">Gmail Users</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Email Form -->
+    <div class="col-xl-8">
+        <div class="email-form-card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-edit me-2"></i>Compose Message
+                </h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="SendEmail" method="post">
+                    @Html.AntiForgeryToken()
+
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-modern">
+                            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                        </div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-modern">
+                            <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                        </div>
+                    }
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="RecipientType" class="form-label-modern">
+                            <i class="fas fa-user-friends me-2"></i>Recipient Group
+                        </label>
+                        <select asp-for="RecipientType" class="form-select-modern" id="recipientType">
+                            <option value="">Select recipient group...</option>
+                            <option value="AllUsers">All Users (@(ViewBag.AllUsersCount ?? 0) users)</option>
+                            <option value="PlatinumTier"> Platinum Tier (@(ViewBag.PlatinumCount ?? 0) users)</option>
+                            <option value="GoldTier"> Gold Tier (@(ViewBag.GoldCount ?? 0) users)</option>
+                            <option value="SilverTier"> Silver Tier (@(ViewBag.SilverCount ?? 0) users)</option>
+                            <option value="BronzeTier"> Bronze Tier (@(ViewBag.BronzeCount ?? 0) users)</option>
+                            <option value="GmailUsers"> Gmail Users (@(ViewBag.GmailCount ?? 0) users)</option>
+                        </select>
+                        <span asp-validation-for="RecipientType" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Subject" class="form-label-modern">
+                            <i class="fas fa-heading me-2"></i>Email Subject
+                        </label>
+                        <input asp-for="Subject" class="form-control-modern" id="Subject" placeholder="Enter email subject" />
+                        <span asp-validation-for="Subject" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Message" class="form-label-modern">
+                            <i class="fas fa-align-left me-2"></i>Email Message
+                        </label>
+                        <textarea asp-for="Message" class="form-control-modern" id="Message" rows="10" placeholder="Enter your message here..."></textarea>
+                        <span asp-validation-for="Message" class="text-danger"></span>
+                        <div class="form-text-modern">
+                            <i class="fas fa-info-circle me-1"></i>You can use HTML formatting in your message.
+                        </div>
+                    </div>
+
+                    <!-- Quick Templates -->
+                    <div class="mb-4">
+                        <label class="form-label-modern">
+                            <i class="fas fa-file-alt me-2"></i>Quick Templates
+                        </label>
+                        <div class="template-buttons">
+                            <button type="button" class="template-btn" data-template="promotion">
+                                <i class="fas fa-tag"></i>
+                                <span>Promotion</span>
+                            </button>
+                            <button type="button" class="template-btn" data-template="announcement">
+                                <i class="fas fa-bullhorn"></i>
+                                <span>Announcement</span>
+                            </button>
+                            <button type="button" class="template-btn" data-template="thankyou">
+                                <i class="fas fa-heart"></i>
+                                <span>Thank You</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info alert-modern" id="recipientInfo" style="display: none;">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong id="recipientCount">0</strong> users will receive this message.
+                    </div>
+
+                    <div class="mb-4" id="customGmailContainer" style="display:none;">
+                        <label asp-for="CustomGmailAddresses" class="form-label-modern">
+                            <i class="fas fa-at me-2"></i>Custom Gmail Addresses
+                        </label>
+                        <textarea asp-for="CustomGmailAddresses" id="CustomGmailAddresses" class="form-control-modern" rows="4" placeholder="Enter Gmail addresses (one per line or comma-separated)"></textarea>
+                        <span asp-validation-for="CustomGmailAddresses" class="text-danger"></span>
+                        <div class="form-text-modern">
+                            <i class="fas fa-info-circle me-1"></i>Additional gmail addresses will be included alongside existing Gmail users.
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button type="submit" class="btn-send">
+                            <i class="fas fa-paper-plane me-2"></i>Send Message
+                        </button>
+                        <a asp-action="UserAnalytics" class="btn-cancel">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Tips -->
+    <div class="col-xl-4">
+        <div class="tips-card">
+            <div class="tips-header">
+                <h5 class="tips-title">
+                    <i class="fas fa-lightbulb me-2"></i>Email Best Practices
+                </h5>
+            </div>
+            <div class="tips-body">
+                <div class="tip-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Keep subject lines clear and engaging</span>
+                </div>
+                <div class="tip-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Personalize content for each tier</span>
+                </div>
+                <div class="tip-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Include a clear call-to-action</span>
+                </div>
+                <div class="tip-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Test your message before sending</span>
+                </div>
+                <div class="tip-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Track engagement metrics</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const recipientSelect = document.getElementById('recipientType');
+            const recipientInfo = document.getElementById('recipientInfo');
+            const recipientCountEl = document.getElementById('recipientCount');
+            const subjectField = document.getElementById('Subject');
+            const messageField = document.getElementById('Message');
+
+            const counts = {
+                AllUsers: @(ViewBag.AllUsersCount ?? 0),
+                PlatinumTier: @(ViewBag.PlatinumCount ?? 0),
+                GoldTier: @(ViewBag.GoldCount ?? 0),
+                SilverTier: @(ViewBag.SilverCount ?? 0),
+                BronzeTier: @(ViewBag.BronzeCount ?? 0),
+                GmailUsers: @(ViewBag.GmailCount ?? 0)
+            };
+
+            const customContainer = document.getElementById('customGmailContainer');
+            const customInput = document.getElementById('CustomGmailAddresses');
+
+            function parseCustomEmails(text) {
+                if (!text) return [];
+                return text.split(/[\n,;]+/g).map(s => s.trim()).filter(s => s.length > 0 && s.toLowerCase().endsWith('@@gmail.com'));
+            }
+
+            function updateRecipientInfo() {
+                const selected = recipientSelect.value;
+                if (selected) {
+                    let count = counts[selected] ?? 0;
+                    if (selected === 'GmailUsers') {
+                        customContainer && (customContainer.style.display = 'block');
+                        if (customInput && customInput.value.trim() !== '') {
+                            const parsed = parseCustomEmails(customInput.value);
+                            count += parsed.length;
+                        }
+                    } else {
+                        customContainer && (customContainer.style.display = 'none');
+                    }
+
+                    recipientCountEl.textContent = count;
+                    recipientInfo.style.display = count > 0 ? 'block' : 'none';
+                } else {
+                    recipientInfo.style.display = 'none';
+                    customContainer && (customContainer.style.display = 'none');
+                }
+            }
+
+            recipientSelect && recipientSelect.addEventListener('change', updateRecipientInfo);
+            customInput && customInput.addEventListener('input', updateRecipientInfo);
+            updateRecipientInfo();
+
+            // Template button handlers
+            const templateButtons = document.querySelectorAll('[data-template]');
+            templateButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const templateType = this.getAttribute('data-template');
+                    setTemplate(templateType);
+                });
+            });
+
+            function setTemplate(type) {
+                if (!subjectField || !messageField) return;
+                switch (type) {
+                    case 'promotion':
+                        subjectField.value = '🎉 Special Offer Just for You!';
+                        messageField.value = `<h2>Exclusive Promotion!</h2>
+<p>Dear Valued Customer,</p>
+<p>We're excited to offer you an exclusive discount on our latest products!</p>
+<ul>
+<li>Get 20% off on all Books</li>
+<li>Buy 2 Games, Get 1 Free</li>
+<li>Free shipping on orders over $50</li>
+</ul>
+<p>Use code: <strong>SAVE20</strong></p>
+<p>Hurry, this offer expires soon!</p>
+<p>Best regards,<br>Easy Games Team</p>`;
+                        break;
+                    case 'announcement':
+                        subjectField.value = '📢 Important Update from Easy Games';
+                        messageField.value = `<h2>Important Announcement</h2>
+<p>Dear Customer,</p>
+<p>We wanted to update you on some exciting changes coming to Easy Games:</p>
+<p>[Add your announcement details here]</p>
+<p>Thank you for your continued support!</p>
+<p>Best regards,<br>Easy Games Team</p>`;
+                        break;
+                    case 'thankyou':
+                        subjectField.value = '❤️ Thank You for Being Amazing!';
+                        messageField.value = `<h2>Thank You!</h2>
+<p>Dear Valued Customer,</p>
+<p>We wanted to take a moment to thank you for your loyalty and support.</p>
+<p>Your business means the world to us, and we're committed to providing you with the best products and service.</p>
+<p>As a token of our appreciation, keep an eye out for special offers coming your way!</p>
+<p>With gratitude,<br>Easy Games Team</p>`;
+                        break;
+                }
+            }
+        });
+    </script>
+}
+
+<style>
+    .hero-header {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        padding: 3rem 0;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        margin-bottom: 2rem;
+        color: white;
+    }
+
+    .hero-header h1 {
+        color: white;
+        font-weight: 700;
+    }
+
+    .hero-header p {
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .bg-gradient-primary { background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%); }
+    .bg-gradient-info { background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); }
+
+    .stat-details {
+        flex: 1;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: white;
+        line-height: 1;
+        margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+        color: #94a3b8;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .email-form-card {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+
+    .card-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        background: rgba(15, 23, 42, 0.5);
+    }
+
+    .card-header h5 {
+        color: white;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .card-body {
+        padding: 2rem;
+    }
+
+    .form-label-modern {
+        color: #94a3b8;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        display: block;
+    }
+
+    .form-select-modern,
+    .form-control-modern {
+        width: 100%;
+        padding: 0.875rem 1.25rem;
+        background: rgba(15, 23, 42, 0.5);
+        border: 2px solid rgba(148, 163, 184, 0.1);
+        border-radius: 12px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-select-modern:focus,
+    .form-control-modern:focus {
+        outline: none;
+        border-color: #14b8a6;
+        box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.1);
+    }
+
+    .form-select-modern option {
+        background: #1e293b;
+        color: white;
+    }
+
+    .form-control-modern::placeholder {
+        color: #64748b;
+    }
+
+    .form-text-modern {
+        color: #64748b;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+
+    .template-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+
+    .template-btn {
+        background: linear-gradient(135deg, rgba(20, 184, 166, 0.1) 0%, rgba(13, 148, 136, 0.1) 100%);
+        border: 2px solid rgba(20, 184, 166, 0.2);
+        border-radius: 12px;
+        padding: 1rem;
+        color: #14b8a6;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .template-btn:hover {
+        background: linear-gradient(135deg, rgba(20, 184, 166, 0.2) 0%, rgba(13, 148, 136, 0.2) 100%);
+        border-color: #14b8a6;
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
+    }
+
+    .template-btn i {
+        font-size: 1.5rem;
+    }
+
+    .template-btn span {
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .alert-modern {
+        border-radius: 12px;
+        border: none;
+        padding: 1rem 1.25rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-send {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .btn-send:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-cancel {
+        background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+    }
+
+    .btn-cancel:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(100, 116, 139, 0.4);
+        color: white;
+    }
+
+    .chart-card {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+
+    .chart-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        background: rgba(15, 23, 42, 0.5);
+    }
+
+    .chart-title {
+        color: white;
+        font-weight: 600;
+        margin: 0;
+        font-size: 1.125rem;
+    }
+
+    .chart-body {
+        padding: 1.5rem;
+    }
+
+    .tips-card {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+
+    .tips-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        background: rgba(15, 23, 42, 0.5);
+    }
+
+    .tips-title {
+        color: white;
+        font-weight: 600;
+        margin: 0;
+        font-size: 1.125rem;
+    }
+
+    .tips-body {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .tip-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+
+    .tip-item i {
+        color: #10b981;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+</style>

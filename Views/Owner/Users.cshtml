@@ -1,0 +1,760 @@
+﻿@model IEnumerable<TechHub.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "User Management";
+    var totalUsers = Model.Count();
+    var totalCustomers = Model.Count(u => !u.IsOwner);
+    var verifiedUsers = Model.Count(u => u.EmailConfirmed);
+    var newUsersThisMonth = Model.Count(u => u.CreatedDate >= DateTime.Now.AddDays(-30));
+    var activeUsers = Model.Count(u => !(u.LockoutEnd.HasValue && u.LockoutEnd > DateTimeOffset.Now));
+    var lockedUsers = Model.Count(u => u.LockoutEnd.HasValue && u.LockoutEnd > DateTimeOffset.Now);
+    
+    var platinumUsers = Model.Count(u => !u.IsOwner && u.UserTier == TechHub.Models.UserTier.Platinum);
+    var goldUsers = Model.Count(u => !u.IsOwner && u.UserTier == TechHub.Models.UserTier.Gold);
+    var silverUsers = Model.Count(u => !u.IsOwner && u.UserTier == TechHub.Models.UserTier.Silver);
+    var bronzeUsers = Model.Count(u => !u.IsOwner && u.UserTier == TechHub.Models.UserTier.Bronze);
+}
+
+<!-- Hero Header -->
+<div class="hero-header mb-5">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-4 fw-bold mb-2">
+                    <i class="fas fa-users-cog me-3"></i>User Management
+                </h1>
+                <p class="lead mb-0 opacity-75">Manage registered users, track engagement, and analyze customer behavior</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <a asp-action="CreateUser" class="btn-create-user">
+                    <i class="fas fa-user-plus me-2"></i>Create New User
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@totalUsers</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@totalCustomers</div>
+                <div class="stat-label">Customers</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@verifiedUsers</div>
+                <div class="stat-label">Verified</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@newUsersThisMonth</div>
+                <div class="stat-label">New (30d)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@activeUsers</div>
+                <div class="stat-label">Active</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-xl-2">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                <i class="fas fa-lock"></i>
+            </div>
+            <div class="stat-details">
+                <div class="stat-value">@lockedUsers</div>
+                <div class="stat-label">Locked</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-5">
+    <div class="col-xl-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h5><i class="fas fa-chart-pie me-2"></i>User Distribution by Tier</h5>
+            </div>
+            <div class="chart-body">
+                <canvas id="tierDistributionChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h5><i class="fas fa-chart-bar me-2"></i>User Status Overview</h5>
+            </div>
+            <div class="chart-body">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Users Table -->
+@if (Model.Any())
+{
+    <div class="table-card">
+        <div class="table-header">
+            <h5 class="table-title">
+                <i class="fas fa-table me-2"></i>All Users (@totalUsers)
+            </h5>
+        </div>
+        <div class="table-body">
+            <div class="table-responsive">
+                <table class="table modern-table">
+                    <thead>
+                        <tr>
+                            <th>Avatar</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Tier</th>
+                            <th>Status</th>
+                            <th>Orders</th>
+                            <th>Total Spent</th>
+                            <th>Joined</th>
+                            <th>Address</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="user-avatar-table">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="user-name-cell">
+                                        <strong>@user.FullName</strong>
+                                        @if (user.EmailConfirmed)
+                                        {
+                                            <i class="fas fa-check-circle text-success ms-1" title="Verified"></i>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-muted-table">@user.Email</span>
+                                </td>
+                                <td>
+                                    @if (user.IsOwner)
+                                    {
+                                        <span class="badge-owner-table">
+                                            <i class="fas fa-crown me-1"></i>Owner
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-customer-table">
+                                            <i class="fas fa-user me-1"></i>Customer
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!user.IsOwner)
+                                    {
+                                        @switch (user.UserTier)
+                                        {
+                                            case TechHub.Models.UserTier.Platinum:
+                                                <span class="badge-tier-table platinum">
+                                                    <i class="fas fa-crown me-1"></i>Platinum
+                                                </span>
+                                                break;
+                                            case TechHub.Models.UserTier.Gold:
+                                                <span class="badge-tier-table gold">
+                                                    <i class="fas fa-medal me-1"></i>Gold
+                                                </span>
+                                                break;
+                                            case TechHub.Models.UserTier.Silver:
+                                                <span class="badge-tier-table silver">
+                                                    <i class="fas fa-award me-1"></i>Silver
+                                                </span>
+                                                break;
+                                            case TechHub.Models.UserTier.Bronze:
+                                                <span class="badge-tier-table bronze">
+                                                    <i class="fas fa-certificate me-1"></i>Bronze
+                                                </span>
+                                                break;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted-table">N/A</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (user.LockoutEnd.HasValue && user.LockoutEnd > DateTimeOffset.Now)
+                                    {
+                                        <span class="badge-status-table locked">
+                                            <i class="fas fa-lock me-1"></i>Locked
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-status-table active">
+                                            <i class="fas fa-check me-1"></i>Active
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <strong class="text-info-table">@user.TotalOrders</strong>
+                                </td>
+                                <td>
+                                    <strong class="text-success-table">$@user.TotalSpent.ToString("N2")</strong>
+                                </td>
+                                <td>
+                                    <span class="text-muted-table">@user.CreatedDate.ToString("MMM dd, yyyy")</span>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(user.Address))
+                                    {
+                                        <span class="address-cell" title="@user.Address">
+                                            <i class="fas fa-map-marker-alt me-1"></i>@(user.Address.Length > 30 ? user.Address.Substring(0, 30) + "..." : user.Address)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted-table">No address</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="table-actions">
+                                        <a asp-action="UserDetails" asp-route-id="@user.Id" class="action-btn-table primary" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        
+                                        @if (user.Email != "owner@easygames.com")
+                                        {
+                                            <a asp-action="EditUser" asp-route-id="@user.Id" class="action-btn-table info" title="Edit User">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            
+                                            <form asp-action="ToggleAdminRole" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@user.Id" />
+                                                <button type="submit" class="action-btn-table warning" 
+                                                        title="@(user.IsOwner ? "Remove Admin" : "Make Admin")">
+                                                    <i class="fas @(user.IsOwner ? "fa-user-minus" : "fa-user-shield")"></i>
+                                                </button>
+                                            </form>
+                                            
+                                            <form asp-action="ToggleUserLock" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@user.Id" />
+                                                <button type="submit" class="action-btn-table @(user.LockoutEnd.HasValue && user.LockoutEnd > DateTimeOffset.Now ? "success" : "secondary")" 
+                                                        title="@(user.LockoutEnd.HasValue && user.LockoutEnd > DateTimeOffset.Now ? "Unlock User" : "Lock User")">
+                                                    <i class="fas @(user.LockoutEnd.HasValue && user.LockoutEnd > DateTimeOffset.Now ? "fa-unlock" : "fa-lock")"></i>
+                                                </button>
+                                            </form>
+                                            
+                                            <form asp-action="DeleteUser" method="post" class="d-inline" 
+                                                  onsubmit="return confirm(\'Are you sure you want to delete this user? This action cannot be undone.\')">
+                                                <input type="hidden" name="id" value="@user.Id" />
+                                                <button type="submit" class="action-btn-table danger" title="Delete User">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="fas fa-users"></i>
+        </div>
+        <h3>No Users Found</h3>
+        <p>No users have registered yet. Create the first user to get started.</p>
+        <a asp-action="CreateUser" class="btn btn-primary btn-lg mt-3">
+            <i class="fas fa-plus me-2"></i>Create First User
+        </a>
+    </div>
+}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Tier Distribution Chart
+    const tierCtx = document.getElementById('tierDistributionChart').getContext('2d');
+    new Chart(tierCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Platinum', 'Gold', 'Silver', 'Bronze'],
+            datasets: [{
+                data: [@platinumUsers, @goldUsers, @silverUsers, @bronzeUsers],
+                backgroundColor: ['#3b82f6', '#f59e0b', '#94a3b8', '#ef4444'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#94a3b8',
+                        padding: 15,
+                        font: { size: 12 }
+                    }
+                }
+            }
+        }
+    });
+
+    // Status Chart
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    new Chart(statusCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Total Users', 'Customers', 'Verified', 'Active', 'Locked'],
+            datasets: [{
+                label: 'Count',
+                data: [@totalUsers, @totalCustomers, @verifiedUsers, @activeUsers, @lockedUsers],
+                backgroundColor: ['#14b8a6', '#10b981', '#3b82f6', '#8b5cf6', '#ef4444'],
+                borderRadius: 8,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: '#94a3b8',
+                        stepSize: 1
+                    },
+                    grid: {
+                        color: 'rgba(148, 163, 184, 0.1)'
+                    }
+                },
+                x: {
+                    ticks: { color: '#94a3b8' },
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+</script>
+
+<style>
+    .hero-header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        padding: 3rem 0;
+        border-radius: 16px;
+        color: white;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-radius: 12px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(20, 184, 166, 0.3);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .stat-details {
+        flex: 1;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: white;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #94a3b8;
+        margin-top: 0.25rem;
+    }
+
+    .chart-card {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .chart-header {
+        margin-bottom: 1.5rem;
+    }
+
+    .chart-header h5 {
+        color: white;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .chart-body {
+        position: relative;
+        height: 300px;
+    }
+
+    .table-card {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+
+    .table-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        background: rgba(15, 23, 42, 0.5);
+    }
+
+    .table-title {
+        color: white;
+        font-weight: 600;
+        margin: 0;
+        font-size: 1.125rem;
+    }
+
+    .table-body {
+        padding: 0;
+    }
+
+    .modern-table {
+        margin: 0;
+        width: 100%;
+        color: white;
+        background: rgba(15, 23, 42, 0.6);
+    }
+
+    .modern-table thead th {
+        background: rgba(15, 23, 42, 0.8);
+        color: #14b8a6;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        padding: 1rem 1.25rem;
+        border: none;
+        white-space: nowrap;
+    }
+
+    .modern-table tbody td {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        vertical-align: middle;
+        color: white;
+        background: rgba(30, 41, 59, 0.5);
+    }
+
+    .modern-table tbody tr:hover {
+        background: rgba(20, 184, 166, 0.15);
+    }
+
+    .modern-table tbody tr:hover td {
+        background: rgba(20, 184, 166, 0.15);
+    }
+
+    .user-avatar-table {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: white;
+    }
+
+    .user-name-cell {
+        white-space: nowrap;
+    }
+
+    .user-name-cell strong {
+        color: white;
+    }
+
+    .text-muted-table {
+        color: #cbd5e1;
+        font-size: 0.875rem;
+    }
+
+    .text-success-table {
+        color: #10b981;
+        font-weight: 700;
+    }
+
+    .text-info-table {
+        color: #14b8a6;
+        font-weight: 700;
+    }
+
+    .badge-owner-table {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        padding: 0.375rem 0.75rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+    }
+
+    .badge-customer-table {
+        background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        color: white;
+        padding: 0.375rem 0.75rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+    }
+
+    .badge-tier-table {
+        color: white;
+        padding: 0.375rem 0.75rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+    }
+
+    .badge-tier-table.platinum { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+    .badge-tier-table.gold { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .badge-tier-table.silver { background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%); }
+    .badge-tier-table.bronze { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+
+    .badge-status-table {
+        padding: 0.375rem 0.75rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+    }
+
+    .badge-status-table.active {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+    }
+
+    .badge-status-table.locked {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+
+    .address-cell {
+        color: #94a3b8;
+        font-size: 0.875rem;
+    }
+
+    .table-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: nowrap;
+    }
+
+    .action-btn-table {
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        font-size: 0.875rem;
+    }
+
+    .action-btn-table.primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+    }
+
+    .action-btn-table.primary:hover {
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        transform: translateY(-2px);
+    }
+
+    .action-btn-table.info {
+        background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+        color: white;
+    }
+
+    .action-btn-table.info:hover {
+        box-shadow: 0 4px 12px rgba(20, 184, 166, 0.4);
+        transform: translateY(-2px);
+    }
+
+    .action-btn-table.warning {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+    }
+
+    .action-btn-table.warning:hover {
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        transform: translateY(-2px);
+    }
+
+    .action-btn-table.success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+    }
+
+    .action-btn-table.success:hover {
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        transform: translateY(-2px);
+    }
+
+    .action-btn-table.secondary {
+        background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+        color: white;
+    }
+
+    .action-btn-table.secondary:hover {
+        box-shadow: 0 4px 12px rgba(100, 116, 139, 0.4);
+        transform: translateY(-2px);
+    }
+
+    .action-btn-table.danger {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+    }
+
+    .action-btn-table.danger:hover {
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        transform: translateY(-2px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 5rem 2rem;
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Create User Button */
+    .btn-create-user {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.875rem 2rem;
+        background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+        color: white;
+        font-weight: 600;
+        font-size: 1.05rem;
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(20, 184, 166, 0.4);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn-create-user:hover {
+        background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+        box-shadow: 0 6px 20px rgba(20, 184, 166, 0.6);
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    .btn-create-user:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 10px rgba(20, 184, 166, 0.4);
+    }
+
+    .btn-create-user i {
+        font-size: 1.1rem;
+    }
+
+    .empty-icon {
+        font-size: 5rem;
+        color: #475569;
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state h3 {
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: #94a3b8;
+        margin-bottom: 0;
+    }
+</style>

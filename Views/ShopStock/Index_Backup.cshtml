@@ -1,0 +1,153 @@
+@model IEnumerable<TechHub.Models.ShopStock>
+
+@{
+    ViewData["Title"] = "Shop Stock Management";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="text-primary">
+                <i class="fas fa-boxes me-2"></i>Stock Management - @ViewBag.ShopName
+            </h2>
+            <p class="text-muted">Manage your shop's inventory</p>
+        </div>
+        <div class="col-auto">
+            <div class="btn-group">
+                <a asp-action="AddStock" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Add Products
+                </a>
+                <a asp-action="LowStock" class="btn btn-warning">
+                    <i class="fas fa-exclamation-triangle me-1"></i>Low Stock
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            No products in stock yet. <a asp-action="AddStock">Add products from owner's inventory</a> to get started.
+        </div>
+    }
+    else
+    {
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <div class="card bg-secondary text-light">
+                    <div class="card-body text-center">
+                        <h4 class="text-primary">@Model.Count()</h4>
+                        <small>Total Products</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-secondary text-light">
+                    <div class="card-body text-center">
+                        <h4 class="text-warning">@Model.Count(s => s.IsLowStock)</h4>
+                        <small>Low Stock Items</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-secondary text-light">
+                    <div class="card-body text-center">
+                        <h4 class="text-success">@Model.Sum(s => s.StockQuantity)</h4>
+                        <small>Total Units</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-secondary text-light">
+                    <div class="card-body text-center">
+                        <h4 class="text-info">$@Model.Sum(s => s.StockQuantity * (s.Product != null ? s.Product.Price : 0)).ToString("N2")</h4>
+                        <small>Stock Value</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card bg-secondary text-light">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Current Stock
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-dark table-striped">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Stock Qty</th>
+                                <th>Min Level</th>
+                                <th>Price</th>
+                                <th>Stock Value</th>
+                                <th>Status</th>
+                                <th>Last Updated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderBy(s => s.Product != null ? s.Product.Name : string.Empty))
+                            {
+                                <tr class="@(item.IsLowStock ? "table-dark text-light" : "")">
+                                    <td>
+                                        @if (item.Product != null && !string.IsNullOrEmpty(item.Product.ImageUrl))
+                                        {
+                                            <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                        }
+                                        @(item.Product != null ? item.Product.Name : "(unknown)")
+                                    </td>
+                                    <td>@(item.Product != null ? item.Product.Category.ToString() : "(n/a)")</td>
+                                    <td>
+                                        <span class="@(item.IsLowStock ? "text-warning fw-bold" : "")">
+                                            @item.StockQuantity
+                                            @if (item.IsLowStock)
+                                            {
+                                                <i class="fas fa-exclamation-triangle ms-1"></i>
+                                            }
+                                        </span>
+                                    </td>
+                                    <td>@item.MinimumStockLevel</td>
+                                    <td>$@(item.Product != null ? item.Product.Price.ToString("N2") : "0.00")</td>
+                                    <td>$@((item.StockQuantity * (item.Product != null ? item.Product.Price : 0)).ToString("N2"))</td>
+                                    <td>
+                                        @if (!item.IsActive)
+                                        {
+                                            <span class="badge bg-danger">Inactive</span>
+                                        }
+                                        else if (item.IsLowStock)
+                                        {
+                                            <span class="badge badge-lowstock">Low Stock</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">In Stock</span>
+                                        }
+                                    </td>
+                                    <td>@item.LastUpdated.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-warning">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <form asp-action="Remove" asp-route-id="@item.Id" method="post" class="d-inline" 
+                                                  onsubmit="return confirm('Remove this product from shop inventory?')">
+                                                <button type="submit" class="btn btn-outline-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

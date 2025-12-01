@@ -1,0 +1,827 @@
+@using TechHub.Models
+@model dynamic
+@{
+    ViewData["Title"] = "My Account Dashboard";
+}
+
+<div class="dashboard-modern">
+    <div class="dashboard-header-section">
+        <div class="header-content">
+            <div class="header-title">
+                <i class="fas fa-chart-line"></i>
+                <h2>Account Dashboard</h2>
+            </div>
+            <div class="header-subtitle">
+                Welcome back, @Model.User.FirstName! Here's your account overview.
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Overview -->
+    <div class="dashboard-grid">
+        <div class="profile-card modern-card">
+            <div class="card-header-modern">
+                <div class="card-header-content">
+                    <i class="fas fa-user-circle"></i>
+                    <h5>Profile Information</h5>
+                </div>
+                <div class="card-actions">
+                    <a href="@Url.Action("UpdateProfile", "Account")" class="btn-action" title="Edit Profile">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <a href="@Url.Action("ChangePassword", "Account")" class="btn-action" title="Change Password">
+                        <i class="fas fa-key"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="card-body-modern">
+                <div class="profile-info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Full Name</div>
+                        <div class="info-value">@Model.User.FirstName @Model.User.LastName</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Email Address</div>
+                        <div class="info-value">@Model.User.Email</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Address</div>
+                        <div class="info-value">@Model.User.Address</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Member Since</div>
+                        <div class="info-value">@Model.User.RegistrationDate.ToString("MMMM dd, yyyy")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tier-card modern-card">
+            <div class="tier-status-wrapper tier-@Model.CustomerTier.ToString().ToLower()">
+                <div class="tier-icon">
+                    <i class="fas fa-crown"></i>
+                </div>
+                <div class="tier-info">
+                    <div class="tier-level">@Model.TierDisplayName</div>
+                    <div class="tier-label">Customer Tier</div>
+                </div>
+                <div class="tier-decoration">
+                    <div class="tier-circle"></div>
+                    <div class="tier-circle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Grid -->
+    <div class="stats-grid">
+        <div class="stat-card modern-card stat-dark-1">
+            <div class="stat-icon-wrapper">
+                <div class="stat-icon modern-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">@Model.TotalOrders</div>
+                <div class="stat-label">Total Orders</div>
+            </div>
+            <div class="stat-bg-shape"></div>
+        </div>
+
+        <div class="stat-card modern-card stat-dark-2">
+            <div class="stat-icon-wrapper">
+                <div class="stat-icon modern-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">$@Model.TotalSpent.ToString("F2")</div>
+                <div class="stat-label">Total Spent</div>
+            </div>
+            <div class="stat-bg-shape"></div>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="orders-section">
+        <div class="modern-card">
+            <div class="card-header-modern">
+                <div class="card-header-content">
+                    <i class="fas fa-clock"></i>
+                    <h5>Recent Orders</h5>
+                </div>
+                <a href="@Url.Action("Orders", "Account")" class="btn-modern-link">
+                    View All <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body-modern">
+                @if (Model.RecentOrders.Count > 0)
+                {
+                    <div class="modern-table-wrapper">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Date</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in (IEnumerable<Order>)Model.RecentOrders)
+                                {
+                                    <tr>
+                                        <td><span class="order-id">#@order.Id</span></td>
+                                        <td>@order.OrderDate.ToString("MMM dd, yyyy")</td>
+                                        <td><span class="item-count">@order.OrderItems.Sum(oi => oi.Quantity) items</span></td>
+                                        <td><span class="order-total">$@order.TotalAmount.ToString("F2")</span></td>
+                                        <td><span class="status-badge status-completed">Completed</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>No orders yet.</p>
+                        <a href="@Url.Action("Index", "Products")" class="btn-modern-primary">Start Shopping</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Favorite Products -->
+    <div class="favorites-section">
+        <div class="modern-card">
+            <div class="card-header-modern">
+                <div class="card-header-content">
+                    <i class="fas fa-star"></i>
+                    <h5>Your Favorite Products</h5>
+                </div>
+                <a href="@Url.Action("PurchaseHistory", "Account")" class="btn-modern-link">
+                    View History <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body-modern">
+                @if (Model.MostPurchasedProducts.Count > 0)
+                {
+                    <div class="product-favorites-grid">
+                        @foreach (var item in Model.MostPurchasedProducts)
+                        {
+                            <div class="favorite-product-card">
+                                <div class="favorite-product-header">
+                                    <h6>@item.Product.Name</h6>
+                                </div>
+                                <div class="favorite-product-stats">
+                                    <div class="stat-item">
+                                        <i class="fas fa-shopping-bag"></i>
+                                        <span>@item.TotalQuantity purchases</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <i class="fas fa-dollar-sign"></i>
+                                        <span>$@item.TotalSpent.ToString("F2") spent</span>
+                                    </div>
+                                </div>
+                                <a href="@Url.Action("Details", "Products", new { id = item.Product.Id })" class="btn-view-product">
+                                    View Product <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-heart"></i>
+                        <p>No favorite products yet.</p>
+                        <a href="@Url.Action("Index", "Products")" class="btn-modern-primary">Start Shopping</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ===== MODERN DASHBOARD STYLES ===== */
+.dashboard-modern {
+    padding: 0.5rem 1rem;
+    max-width: 100%;
+}
+
+/* Header Section */
+.dashboard-header-section {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-header-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(45,212,191,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.header-content {
+    position: relative;
+    z-index: 1;
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.header-title i {
+    font-size: 1.8rem;
+    color: #2dd4bf;
+}
+
+.header-title h2 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #e2e8f0;
+}
+
+.header-subtitle {
+    color: #94a3b8;
+    font-size: 0.95rem;
+    margin-left: 42px;
+}
+
+/* Dashboard Grid Layout */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+@@media (max-width: 992px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Modern Card Base */
+.modern-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    border: 1px solid rgba(45,212,191,0.1);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.modern-card:hover {
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    transform: translateY(-2px);
+}
+
+.card-header-modern {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(45,212,191,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(45,212,191,0.05);
+}
+
+.card-header-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-header-content i {
+    font-size: 1.2rem;
+    color: #2dd4bf;
+}
+
+.card-header-content h5 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.card-body-modern {
+    padding: 1.5rem;
+}
+
+/* Card Actions */
+.card-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-action {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(45,212,191,0.1);
+    border: 1px solid rgba(45,212,191,0.2);
+    color: #2dd4bf;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.btn-action:hover {
+    background: rgba(45,212,191,0.2);
+    border-color: #2dd4bf;
+    color: #2dd4bf;
+    transform: scale(1.05);
+}
+
+/* Profile Info Grid */
+.profile-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+}
+
+@@media (max-width: 768px) {
+    .profile-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.info-item {
+    padding: 1rem;
+    background: rgba(45,212,191,0.05);
+    border-radius: 10px;
+    border-left: 3px solid #2dd4bf;
+}
+
+.info-label {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.info-value {
+    font-size: 1rem;
+    color: #e2e8f0;
+    font-weight: 500;
+}
+
+/* Tier Status Card */
+.tier-status-wrapper {
+    padding: 2rem;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+}
+
+.tier-status-wrapper {
+    /* keep the main card dark; use an elevated inner surface and an accent pill for tier */
+    background: linear-gradient(135deg, #071124 0%, #0b1220 60%);
+    color: #e6eef3;
+    border: 1px solid rgba(255,255,255,0.03);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.02), 0 6px 18px rgba(2,6,23,0.6);
+}
+
+/* subtle glow behind the crown */
+.tier-status-wrapper::before{
+    content: '';
+    position: absolute;
+    left: -40px;
+    top: -40px;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle at 20% 20%, rgba(45,212,191,0.06), transparent 40%);
+    pointer-events: none;
+}
+
+/* Compact, modern pill badge (top-right) that indicates tier color while keeping card dark */
+.tier-status-wrapper::after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: #08121a; /* dark text for bright badges */
+    box-shadow: 0 6px 18px rgba(2,6,23,0.6);
+}
+
+.tier-status-wrapper.tier-bronze::after   { content: 'BRONZE';   background: linear-gradient(135deg,#d08b3a,#b96f2a); }
+.tier-status-wrapper.tier-silver::after   { content: 'SILVER';   background: linear-gradient(135deg,#d6d6d6,#a8a8a8); }
+.tier-status-wrapper.tier-gold::after     { content: 'GOLD';     background: linear-gradient(135deg,#ffd24d,#ffb900); }
+.tier-status-wrapper.tier-platinum::after { content: 'PLATINUM'; background: linear-gradient(135deg,#e6e6e6,#cfcfcf); }
+
+/* Tweak internal sizing for clearer hierarchy */
+.tier-icon { font-size: 3.6rem; margin-bottom: 0.9rem; color: rgba(255,255,255,0.95) }
+.tier-level { font-size: 2rem; font-weight:800; color:#eaf6f4; margin-bottom:6px }
+.tier-label { font-size:0.82rem; color:rgba(255,255,255,0.78); letter-spacing:1px }
+.tier-decoration .tier-circle{ background: rgba(255,255,255,0.04) }
+
+.tier-icon {
+    font-size: 3rem;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 1rem;
+}
+
+.tier-info {
+    text-align: center;
+    z-index: 1;
+}
+
+.tier-level {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.tier-label {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.85);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.tier-decoration {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.tier-circle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+}
+
+.tier-circle:first-child {
+    width: 150px;
+    height: 150px;
+    top: -50px;
+    right: -50px;
+}
+
+.tier-circle:last-child {
+    width: 100px;
+    height: 100px;
+    bottom: -30px;
+    left: -30px;
+}
+
+/* Statistics Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-card {
+    position: relative;
+    padding: 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    overflow: hidden;
+}
+
+.stat-gradient-1 {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+}
+
+.stat-gradient-2 {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.stat-icon-wrapper {
+    position: relative;
+    z-index: 1;
+}
+
+.stat-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    backdrop-filter: blur(10px);
+}
+
+/* Dark modern stat card styles */
+.stat-dark-1, .stat-dark-2 {
+    background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border: 1px solid rgba(255,255,255,0.03);
+    padding: 1.25rem;
+}
+
+.stat-dark-1 .modern-icon { background: linear-gradient(135deg,#1e40af,#2563eb); color: #fff }
+.stat-dark-2 .modern-icon { background: linear-gradient(135deg,#065f46,#10b981); color: #fff }
+
+.modern-icon { width:64px; height:64px; border-radius:14px; font-size:1.6rem; display:flex; align-items:center; justify-content:center }
+
+.stat-value {
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: #e6eef3;
+    margin-bottom: 4px;
+}
+
+.stat-label { font-size:0.85rem; color: rgba(255,255,255,0.75); text-transform:uppercase; letter-spacing:0.6px }
+
+.stat-content {
+    flex: 1;
+    z-index: 1;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.85);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-bg-shape {
+    position: absolute;
+    right: -20px;
+    top: -20px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+}
+
+/* Modern Table */
+.modern-table-wrapper {
+    overflow-x: auto;
+}
+
+.modern-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.modern-table thead th {
+    background: rgba(45,212,191,0.1);
+    color: #94a3b8;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem;
+    border-bottom: 2px solid rgba(45,212,191,0.2);
+    white-space: nowrap;
+}
+
+.modern-table tbody tr {
+    transition: all 0.2s ease;
+    border-bottom: 1px solid rgba(45,212,191,0.08);
+}
+
+.modern-table tbody tr:hover {
+    background: rgba(45,212,191,0.05);
+}
+
+.modern-table tbody td {
+    padding: 1rem;
+    color: #e2e8f0;
+    font-size: 0.9rem;
+}
+
+.order-id {
+    font-weight: 600;
+    color: #2dd4bf;
+}
+
+.item-count {
+    color: #94a3b8;
+}
+
+.order-total {
+    font-weight: 600;
+    color: #10b981;
+}
+
+.status-badge {
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.status-completed {
+    background: rgba(16,185,129,0.15);
+    color: #10b981;
+    border: 1px solid rgba(16,185,129,0.3);
+}
+
+/* Modern Buttons */
+.btn-modern-link {
+    padding: 0.5rem 1.25rem;
+    border-radius: 8px;
+    background: rgba(45,212,191,0.1);
+    border: 1px solid rgba(45,212,191,0.2);
+    color: #2dd4bf;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-modern-link:hover {
+    background: rgba(45,212,191,0.2);
+    border-color: #2dd4bf;
+    color: #2dd4bf;
+    transform: translateX(3px);
+}
+
+.btn-modern-primary {
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+    color: white;
+    font-weight: 600;
+    border: none;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s ease;
+}
+
+.btn-modern-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(45,212,191,0.3);
+    color: white;
+}
+
+/* Empty States */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    color: #94a3b8;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    color: rgba(45,212,191,0.3);
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+}
+
+/* Product Favorites Grid */
+.product-favorites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.25rem;
+}
+
+.favorite-product-card {
+    background: rgba(45,212,191,0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(45,212,191,0.15);
+    padding: 1.25rem;
+    transition: all 0.2s ease;
+}
+
+.favorite-product-card:hover {
+    background: rgba(45,212,191,0.08);
+    border-color: rgba(45,212,191,0.3);
+    transform: translateY(-2px);
+}
+
+.favorite-product-header h6 {
+    margin: 0 0 1rem 0;
+    color: #e2e8f0;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.favorite-product-stats {
+    margin-bottom: 1.25rem;
+}
+
+.favorite-product-stats .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+.favorite-product-stats .stat-item i {
+    color: #2dd4bf;
+    width: 16px;
+}
+
+.btn-view-product {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.5rem 1rem;
+    background: rgba(45,212,191,0.1);
+    border: 1px solid rgba(45,212,191,0.2);
+    border-radius: 8px;
+    color: #2dd4bf;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn-view-product:hover {
+    background: rgba(45,212,191,0.2);
+    border-color: #2dd4bf;
+    color: #2dd4bf;
+    transform: translateX(3px);
+}
+
+/* Sections Spacing */
+.orders-section,
+.favorites-section {
+    margin-bottom: 1.5rem;
+}
+
+/* Responsive adjustments */
+@@media (max-width: 768px) {
+    .dashboard-modern {
+        padding: 0.5rem;
+    }
+    
+    .dashboard-header-section {
+        padding: 1.5rem 1rem;
+    }
+    
+    .header-title h2 {
+        font-size: 1.5rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .modern-table {
+        font-size: 0.85rem;
+    }
+    
+    .modern-table thead th,
+    .modern-table tbody td {
+        padding: 0.75rem 0.5rem;
+    }
+}
+</style>

@@ -1,0 +1,90 @@
+@model IEnumerable<TechHub.Models.Order>
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<div class="mb-4">
+    <h2><i class="fas fa-receipt me-2"></i>My Orders</h2>
+    <p class="text-muted">View your order history and track your purchases</p>
+</div>
+
+@if (Model.Any())
+{
+    <div class="row">
+        @foreach (var order in Model)
+        {
+            <div class="col-lg-6 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="card-title text-light">Order #@order.OrderNumber</h5>
+                                <small class="text-muted">@order.OrderDate.ToString("MMMM dd, yyyy 'at' hh:mm tt")</small>
+                            </div>
+                            <span class="badge bg-@(order.Status == TechHub.Models.OrderStatus.Delivered ? "success" : order.Status == TechHub.Models.OrderStatus.Pending ? "warning" : "info")">
+                                @order.Status
+                            </span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6 class="text-light">Items Ordered:</h6>
+                            @foreach (var item in order.OrderItems.Take(3))
+                            {
+                                <div class="d-flex justify-content-between align-items-center py-1">
+                                    <span class="text-light">@item.ProductName</span>
+                                    <small class="text-muted">Qty: @item.Quantity × $@item.Price.ToString("N2")</small>
+                                </div>
+                            }
+                            @if (order.OrderItems.Count > 3)
+                            {
+                                <small class="text-muted">... and @(order.OrderItems.Count - 3) more items</small>
+                            }
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong class="text-light">Shipping Address:</strong>
+                            <p class="text-muted mb-0">@order.ShippingAddress</p>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong class="text-success">Total: $@((order.TotalAmount * 1.08m).ToString("N2"))</strong>
+                                <small class="text-muted d-block">Including tax</small>
+                            </div>
+                            <a asp-controller="Products" asp-action="OrderConfirmation" asp-route-orderNumber="@order.OrderNumber" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye me-1"></i>View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="text-center">
+        <div class="card">
+            <div class="card-body py-5">
+                <i class="fas fa-shopping-bag fa-4x text-muted mb-3"></i>
+                <h4 class="text-light">No Orders Yet</h4>
+                <p class="text-muted mb-4">You haven't placed any orders yet. Start shopping to see your orders here!</p>
+                <a asp-controller="Products" asp-action="Index" class="btn btn-primary btn-lg">
+                    <i class="fas fa-shopping-cart me-2"></i>Start Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .card {
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    }
+</style>

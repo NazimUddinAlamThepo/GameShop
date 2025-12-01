@@ -1,0 +1,236 @@
+@model TechHub.ViewModels.StockManagementViewModel
+@{
+    ViewData["Title"] = "Stock Management";
+}
+
+<!-- Dashboard Header -->
+<div class="dashboard-header mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+            <h2 class="mb-1"><i class="fas fa-boxes me-2"></i>Stock Management</h2>
+            <p class="mb-0">Manage your product inventory and stock levels</p>
+        </div>
+        <div class="btn-group mt-3 mt-md-0">
+            <a asp-action="CreateProduct" class="btn btn-modern btn-success">
+                <i class="fas fa-plus me-2"></i>Add New Product
+            </a>
+            <a asp-action="StockAnalysis" class="btn btn-modern btn-outline-light ms-2">
+                <i class="fas fa-chart-line me-2"></i>Stock Analysis
+            </a>
+        </div>
+    </div>
+</div>
+
+@if (Model.Products.Any())
+{
+
+    <!-- Financial Overview Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="financial-card bg-primary">
+                <div class="card-body text-center">
+                    <h3>$@Model.Products.Sum(p => p.TotalInventoryValue).ToString("N2")</h3>
+                    <p class="mb-0">Total Inventory Value</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="financial-card bg-success">
+                <div class="card-body text-center">
+                    <h3>$@Model.Products.Sum(p => p.PotentialRevenue).ToString("N2")</h3>
+                    <p class="mb-0">Potential Revenue</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="financial-card bg-info">
+                <div class="card-body text-center">
+                    <h3>$@Model.Products.Sum(p => p.TotalPotentialProfit).ToString("N2")</h3>
+                    <p class="mb-0">Total Potential Profit</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="financial-card bg-warning">
+                <div class="card-body text-center">
+                    <h3>@(Model.Products.Any() ? Model.Products.Average(p => p.ProfitMarginPercentage).ToString("N1") : "0")%</h3>
+                    <p class="mb-0">Avg Profit Margin</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stock-table">
+        <div class="table-responsive">
+            <table class="table table-dark table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Selling Price</th>
+                            <th>Buying Price</th>
+                            <th>Profit/Unit</th>
+                            <th>Margin %</th>
+                            <th>Stock</th>
+                            <th>Supplier</th>
+                            <th>Total Value</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var product in Model.Products)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                            {
+                                                <img src="@product.ImageUrl" alt="@product.Name" class="rounded" style="width: 50px; height: 50px; object-fit: cover;" />
+                                            }
+                                            else
+                                            {
+                                                <div class="bg-primary rounded d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                                    @switch (product.Category)
+                                                    {
+                                                        case TechHub.Models.ProductCategory.Books:
+                                                            <i class="fas fa-book text-white"></i>
+                                                            break;
+                                                        case TechHub.Models.ProductCategory.Games:
+                                                            <i class="fas fa-dice text-white"></i>
+                                                            break;
+                                                        case TechHub.Models.ProductCategory.Toys:
+                                                            <i class="fas fa-gamepad text-white"></i>
+                                                            break;
+                                                        default:
+                                                            <i class="fas fa-cube text-white"></i>
+                                                            break;
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0">@product.Name</h6>
+                                            <small class="text-muted">@(product.Description.Length > 50 ? product.Description.Substring(0, 50) + "..." : product.Description)</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">@product.Category</span>
+                                </td>
+                                <td>
+                                    <strong class="text-success">$@product.Price.ToString("N2")</strong>
+                                </td>
+                                <td>
+                                    <span class="text-info">$@product.BuyingPrice.ToString("N2")</span>
+                                </td>
+                                <td>
+                                    @if (product.ProfitPerUnit > 0)
+                                    {
+                                        <span class="text-success">+$@product.ProfitPerUnit.ToString("N2")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-danger">$@product.ProfitPerUnit.ToString("N2")</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (product.ProfitMarginPercentage > 0)
+                                    {
+                                        <span class="text-success">@product.ProfitMarginPercentage.ToString("N1")%</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-danger">@product.ProfitMarginPercentage.ToString("N1")%</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (product.StockQuantity == 0)
+                                    {
+                                        <span class="badge bg-danger">Out of Stock</span>
+                                    }
+                                    else if (product.StockQuantity < 5)
+                                    {
+                                        <span class="badge bg-warning text-dark">@product.StockQuantity left</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">@product.StockQuantity in stock</span>
+                                    }
+                                </td>
+                                <td>
+                                    <small class="text-muted">@product.Supplier</small>
+                                </td>
+                                <td>
+                                    <div>
+                                        <strong>$@product.TotalInventoryValue.ToString("N2")</strong>
+                                        <br><small class="text-muted">Potential: $@product.PotentialRevenue.ToString("N2")</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (product.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="EditProduct" asp-route-id="@product.Id" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal@(product.Id)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+{
+    <div class="empty-state">
+        <i class="fas fa-box-open"></i>
+        <h4>No Products in Stock</h4>
+        <p>Start by adding your first product to the inventory.</p>
+        <a asp-action="CreateProduct" class="btn btn-modern btn-primary mt-3">
+            <i class="fas fa-plus me-2"></i>Add First Product
+        </a>
+    </div>
+}
+
+<!-- Delete Modals -->
+@foreach (var product in Model.Products)
+{
+    <div class="modal fade" id="deleteModal@(product.Id)" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark">
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete Product</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete <strong>@product.Name</strong>?</p>
+                    <p class="text-warning"><i class="fas fa-exclamation-triangle me-1"></i>This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form asp-action="DeleteProduct" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@product.Id" />
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i>Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}

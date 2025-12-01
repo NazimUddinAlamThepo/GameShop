@@ -1,0 +1,240 @@
+@model TechHub.ViewModels.ProductViewModel
+@{
+    ViewData["Title"] = "Edit Product";
+}
+
+<style>
+    .edit-page-header {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(45, 212, 191, 0.2);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+    
+    .edit-page-header h2 {
+        color: #a7f3d0;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        font-size: 1.8rem;
+    }
+    
+    .edit-page-header p {
+        color: rgba(255,255,255,0.7);
+        margin: 0;
+    }
+    
+    .edit-card {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border-radius: 20px;
+        padding: 2rem;
+        border: 1px solid rgba(255,255,255,0.05);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+    
+    .form-section {
+        margin-bottom: 2rem;
+    }
+    
+    .form-section-title {
+        color: #2dd4bf;
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 1.2rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid rgba(45, 212, 191, 0.2);
+    }
+    
+    .edit-card .form-label {
+        color: rgba(255,255,255,0.9);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .edit-card .form-control,
+    .edit-card .form-select {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(45, 212, 191, 0.2);
+        color: #fff;
+        border-radius: 10px;
+        padding: 0.65rem 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .edit-card .form-control:focus,
+    .edit-card .form-select:focus {
+        background: rgba(255,255,255,0.08);
+        border-color: #2dd4bf;
+        box-shadow: 0 0 0 0.2rem rgba(45, 212, 191, 0.15);
+        color: #fff;
+    }
+    
+    .edit-card .form-control::placeholder {
+        color: rgba(255,255,255,0.4);
+    }
+    
+    .edit-card .form-text {
+        color: rgba(255,255,255,0.5);
+        font-size: 0.8rem;
+    }
+    
+    .edit-card .form-check-input {
+        background: rgba(255,255,255,0.05);
+        border: 2px solid rgba(45, 212, 191, 0.3);
+        width: 1.3rem;
+        height: 1.3rem;
+    }
+    
+    .edit-card .form-check-input:checked {
+        background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+        border-color: #2dd4bf;
+    }
+    
+    .edit-card .form-check-label {
+        color: rgba(255,255,255,0.85);
+        margin-left: 0.5rem;
+    }
+    
+    .edit-card .btn {
+        padding: 0.75rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .edit-card .btn-primary {
+        background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+        border: none;
+        box-shadow: 0 4px 15px rgba(45, 212, 191, 0.3);
+    }
+    
+    .edit-card .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(45, 212, 191, 0.4);
+    }
+    
+    .edit-card .btn-secondary {
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: #fff;
+    }
+    
+    .edit-card .btn-secondary:hover {
+        background: rgba(255,255,255,0.12);
+        border-color: rgba(255,255,255,0.3);
+    }
+    
+    .text-danger {
+        color: #f87171 !important;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+    }
+</style>
+
+<div class="edit-page-header">
+    <h2><i class="fas fa-edit me-2"></i>Edit Product</h2>
+    <p>Update product information and inventory details</p>
+</div>
+
+<div class="edit-card">
+    <form asp-action="EditProduct" method="post">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="CreatedDate" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        
+        <div class="form-section">
+            <h5 class="form-section-title"><i class="fas fa-box me-2"></i>Product Information</h5>
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label asp-for="Name" class="form-label">Product Name</label>
+                    <input asp-for="Name" class="form-control" placeholder="Enter product name" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Category" class="form-label">Category</label>
+                    <select asp-for="Category" class="form-select">
+                        @foreach (var category in Enum.GetValues<TechHub.Models.ProductCategory>())
+                        {
+                            <option value="@category" selected="@(Model.Category == category)">@category</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Category" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter product description"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ImageUrl" class="form-label">Image URL (Optional)</label>
+                <input asp-for="ImageUrl" class="form-control" placeholder="https://example.com/image.jpg" />
+                <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                <div class="form-text">Leave empty to use default category icon</div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h5 class="form-section-title"><i class="fas fa-dollar-sign me-2"></i>Pricing & Stock</h5>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Price" class="form-label">Selling Price ($)</label>
+                    <input asp-for="Price" class="form-control" type="number" step="0.01" min="0" placeholder="0.00" />
+                    <span asp-validation-for="Price" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="BuyingPrice" class="form-label">Buying Price ($)</label>
+                    <input asp-for="BuyingPrice" class="form-control" type="number" step="0.01" min="0" placeholder="0.00" />
+                    <span asp-validation-for="BuyingPrice" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="StockQuantity" class="form-label">Stock Quantity</label>
+                    <input asp-for="StockQuantity" class="form-control" type="number" min="0" placeholder="0" />
+                    <span asp-validation-for="StockQuantity" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h5 class="form-section-title"><i class="fas fa-truck me-2"></i>Supplier Information</h5>
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label asp-for="Supplier" class="form-label">Supplier Name</label>
+                    <input asp-for="Supplier" class="form-control" placeholder="Enter supplier name" />
+                    <span asp-validation-for="Supplier" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="PurchaseDate" class="form-label">Purchase Date</label>
+                    <input asp-for="PurchaseDate" class="form-control" type="date" />
+                    <span asp-validation-for="PurchaseDate" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label">
+                    <i class="fas fa-check-circle me-1"></i>Product is active and visible to customers
+                </label>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3 mt-4">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save me-2"></i>Update Product
+            </button>
+            <a asp-action="Stock" class="btn btn-secondary">
+                <i class="fas fa-times me-2"></i>Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
